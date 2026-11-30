@@ -12,7 +12,7 @@ trail (ASP.NET Core 10, PostgreSQL, EF Core/Npgsql, Azure Blob/Azurite, ClamAV, 
 | `Vairas.DocumentManagement.Business` | Document service and ports |
 | `Vairas.DocumentManagement.Domain` | Document rules and entities |
 | `Vairas.DocumentManagement.Persistance` | `DocumentDbContext`, migrations, store, delivery catalogue |
-| `Vairas.DocumentManagement.Tests` | NUnit tests (PostgreSQL, Azurite and ClamAV via Testcontainers) |
+| `Vairas.DocumentManagement.Tests` | xUnit tests (PostgreSQL, Azurite and ClamAV via Testcontainers) |
 
 ## Dependencies
 
@@ -52,7 +52,7 @@ dotnet test Vairas.DocumentManagement.slnx       # Docker required
 ```
 
 Contract notes: [CONTRACT-NOTES.md](CONTRACT-NOTES.md). API exports: `api/`. Extended notes, design sources,
-validation reports and evidence: `../../Documentation/Backend/Vairas.DocumentManagement/`.
+validation reports and evidence: `../../Documentation/Communication/Api/document-management.openapi.yaml` (published contract) and `../../Documentation/Database/document-management/` (database).
 
 ## Tests and coverage
 
