@@ -15,7 +15,7 @@ public sealed partial class DocumentService
         {
             var a = await Authority(school,d.EnrollmentId,actor,false,ct);
             authorityUntil = a.ValidUntil;
-            if (!a.Administrator && !a.Self && !a.AssignedTeacher) throw DocumentErrors.Missing();
+            if (!DocumentRules.CanRead(a.Administrator,a.Self,a.AssignedTeacher,d.Kind,true)) throw DocumentErrors.Missing();
             await using var read = await store.OpenAsync(school,false,ct);
             var v = await Required<DocumentVersion>(read,version ?? d.CurrentVersionId ?? throw DocumentErrors.Rule("NO_CURRENT_DOCUMENT"),ct);
             if (v.DocumentId != d.Id) throw DocumentErrors.Missing();
