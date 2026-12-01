@@ -72,10 +72,14 @@ public sealed class DocxRenderer(DocumentOptions options, RendererOptions render
             var body = doc.MainDocumentPart.Document.Body!;
             // AC-040: a completion report always states its preparer, preparation time and confirmed training. A school
             // template may place these fields itself; whatever it leaves out is added here, so no template can omit them.
-            if (basis.Kind == "CompletionReport" && basis.Evidence is not null)
+            if (basis.Kind != "TrainingContract" && basis.Evidence is not null)
             {
                 var placed = body.Descendants<SdtElement>().Select(x => x.SdtProperties?.GetFirstChild<Tag>()?.Val?.Value).ToHashSet();
-                foreach (var (tag, label) in new[] { ("confirmedTraining", "Confirmed training"), ("preparedBy", "Prepared by"), ("preparedAt", "Prepared at") })
+                // AC-038/040/041: the enrollment, the requirement version, the readiness label and the missing items belong to
+                // every journal and report; the preparer, time and confirmed training to every report.
+                var required = new List<(string Tag, string Label)> { ("enrollmentId", "Enrollment"), ("programVersion", "Programme version"), ("readiness", "Readiness"), ("missingItems", "Missing or unresolved items") };
+                if (basis.Kind == "CompletionReport") required.AddRange([("confirmedTraining", "Confirmed training"), ("preparedBy", "Prepared by"), ("preparedAt", "Prepared at")]);
+                foreach (var (tag, label) in required)
                 {
                     if (placed.Contains(tag)) continue;
                     var line = Paragraph($"{label}: {values[tag]}"); var end = body.GetFirstChild<SectionProperties>();
@@ -128,7 +132,8 @@ public sealed class DocxRenderer(DocumentOptions options, RendererOptions render
         table.Append(new TableRow(new TableRowProperties(new TableHeader()),Cell("Type","1200",true),Cell("Actual interval","2200",true),Cell("Credit minutes","1000",true),Cell("Observed facts","4600",true)));
         foreach (var row in rows)
         {
-            var details = string.Join("; ",new[] { row.State,row.DistanceKm is null ? "" : $"{row.DistanceKm.Value.ToString(CultureInfo.InvariantCulture)} km",string.Join(", ",row.Topics),row.Outcome ?? "",row.Mark?.ToString(CultureInfo.InvariantCulture) ?? "",string.Join("; ",row.Confirmations) }.Where(x => x.Length > 0));
+            var origin = row.FactVersionId is null && row.SourceSnapshotId is null ? "" : $"record version {(row.FactVersionId?.ToString("D") ?? "-")}, lesson source {(row.SourceSnapshotId?.ToString("D") ?? "-")}";
+            var details = string.Join("; ",new[] { row.State,row.DistanceKm is null ? "" : $"{row.DistanceKm.Value.ToString(CultureInfo.InvariantCulture)} km",string.Join(", ",row.Topics),row.Outcome ?? "",row.Mark?.ToString(CultureInfo.InvariantCulture) ?? "",string.Join("; ",row.Confirmations),origin }.Where(x => x.Length > 0));
             table.Append(new TableRow(new TableRowProperties(new CantSplit()),Cell(row.Kind,"1200"),Cell(row.AssessedAt is not null ? $"Assessed {row.AssessedAt:yyyy-MM-dd HH:mm zzz}" : row.ActualStart is null ? "Not applicable" : $"{row.ActualStart:yyyy-MM-dd HH:mm zzz}\n{row.ActualEnd:yyyy-MM-dd HH:mm zzz}","2200"),Cell(row.CreditedMinutes.ToString(CultureInfo.InvariantCulture),"1000"),Cell(details,"4600")));
         }
         return table;

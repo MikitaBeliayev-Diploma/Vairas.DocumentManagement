@@ -55,6 +55,30 @@ public sealed class DomainAndRendererTests
         Assert.Contains(preparer.ToString("D"),text); Assert.Contains($"Ona Administratorė (user {preparer:D})",text); Assert.Contains("Theory 600 min; practical 1350 min",text); Assert.Contains("2026-12-01T09:00:00",text);
         Assert.Empty(new DocumentFormat.OpenXml.Validation.OpenXmlValidator().Validate(doc));
     }
+    [Fact] public void A_journal_names_the_version_and_source_of_each_fact_and_keeps_required_fields_a_template_left_out()
+    {
+        // AC-037/038: every row says which record version and lesson source it rests on; enrollment, programme version,
+        // readiness and missing items are printed even when the school's template has no place for them.
+        var renderer = new DocxRenderer(new(),new()); byte[] template;
+        using (var buffer = new MemoryStream())
+        {
+            var demo = DocxRenderer.DemoTemplate("PracticalJournal"); buffer.Write(demo); buffer.Position = 0;
+            using (var edit = WordprocessingDocument.Open(buffer,true))
+            {
+                foreach (var control in edit.MainDocumentPart!.Document.Descendants<SdtBlock>().Where(x => x.SdtProperties?.GetFirstChild<Tag>()?.Val?.Value is "enrollmentId" or "programVersion" or "readiness" or "missingItems").ToArray()) control.Remove();
+                edit.MainDocumentPart.Document.Save();
+            }
+            template = buffer.ToArray();
+        }
+        var school = Guid.NewGuid(); var enrollment = Guid.NewGuid(); var snapshot = Guid.NewGuid(); var fact = Guid.NewGuid(); var source = Guid.NewGuid();
+        var evidence = new EvidencePayload(school,enrollment,snapshot,"PracticalJournal",1,1,"Incomplete",false,true,DocumentRules.SourceVersion(snapshot,1),"fixture-v1",DateTimeOffset.UtcNow,
+            [new("Practical",Guid.NewGuid(),Guid.NewGuid(),"AwaitingConfirmation",0,DateTimeOffset.UtcNow.AddHours(-2),DateTimeOffset.UtcNow.AddHours(-1),12.5m,["Urban driving"],["Instructor Confirm"],null,null,null,fact,source)],[new("StudentConfirmation","confirmations","Unsatisfied","The learner has not confirmed the record.")]);
+        var basis = new RenderBasis("v1","PracticalJournal",school,enrollment,Guid.NewGuid(),"School","B","Learner",1,1,1,Guid.NewGuid(),DateTimeOffset.UtcNow,evidence);
+        using var doc = WordprocessingDocument.Open(new MemoryStream(renderer.Fill(template,basis)),false); var text = doc.MainDocumentPart!.Document.InnerText;
+        Assert.Contains($"record version {fact:D}",text); Assert.Contains($"lesson source {source:D}",text);
+        Assert.Contains(enrollment.ToString("D"),text); Assert.Contains("Readiness:",text); Assert.Contains("Missing or unresolved items:",text); Assert.Contains("StudentConfirmation",text);
+        Assert.Empty(new DocumentFormat.OpenXml.Validation.OpenXmlValidator().Validate(doc));
+    }
     [Fact] public void Unknown_fields_and_external_relationships_are_rejected_before_conversion()
     {
         var renderer = new DocxRenderer(new(),new()); var bytes = DocxRenderer.DemoTemplate("TrainingContract");
