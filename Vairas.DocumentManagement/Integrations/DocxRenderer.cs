@@ -13,7 +13,7 @@ namespace Vairas.DocumentManagement.Integrations;
 
 public sealed class DocxRenderer(DocumentOptions options, RendererOptions rendererOptions) : IDocumentRenderer
 {
-    public static readonly string[] Fields = ["schoolName","studentName","schoolId","enrollmentId","category","kind","generatedAt","snapshotVersion","readiness","missingItems","evidenceRows","programVersion","checklistVersion","ruleSources"];
+    public static readonly string[] Fields = ["schoolName","studentName","schoolId","enrollmentId","category","kind","generatedAt","snapshotVersion","readiness","missingItems","evidenceRows","programVersion","checklistVersion","ruleSources","preparedBy","preparedAt","confirmedTraining"];
     public void ValidateTemplate(byte[] docx, string kind)
     {
         if (docx.LongLength is 0 || docx.LongLength > options.MaxUploadBytes) throw DocumentErrors.Invalid("INVALID_TEMPLATE_SIZE");
@@ -56,6 +56,8 @@ public sealed class DocxRenderer(DocumentOptions options, RendererOptions render
                 ["category"] = basis.Category, ["kind"] = basis.Kind, ["generatedAt"] = basis.GeneratedAt.ToString("O",CultureInfo.InvariantCulture),
                 ["snapshotVersion"] = basis.Evidence?.SourceSnapshotVersion ?? "Not applicable", ["readiness"] = basis.Evidence?.Status ?? "External signature required",
                 ["programVersion"] = basis.Evidence?.ProgramVersionId?.ToString("D") ?? "Not supplied", ["checklistVersion"] = basis.Evidence?.ChecklistVersionId?.ToString("D") ?? "Not supplied",
+                ["preparedBy"] = basis.Evidence?.PreparedBy?.ToString("D") ?? "Not supplied", ["preparedAt"] = basis.Evidence?.PreparedAt.ToString("O",CultureInfo.InvariantCulture) ?? "Not applicable",
+                ["confirmedTraining"] = basis.Evidence is { ConfirmedTheoryMinutes: int theory, ConfirmedPracticalMinutes: int practical } ? $"Theory {theory} min; practical {practical} min" : "Not supplied",
                 ["ruleSources"] = basis.Evidence?.RuleSources is { Length: > 0 } rules ? string.Join("; ",rules.Select(x => $"{x.Code}: {x.Edition} ({x.SourceUri}); {x.Applicability}")) : "Not supplied",
                 ["missingItems"] = basis.Evidence is null ? "No signature validity is asserted." : string.Join("; ",basis.Evidence.Checks.Where(x => x.Outcome != "Satisfied").Select(x => $"{x.Code}/{x.Field}: {x.Explanation}"))
             };
@@ -129,7 +131,7 @@ public sealed class DocxRenderer(DocumentOptions options, RendererOptions render
             body.Append(new Paragraph(new ParagraphProperties(new ParagraphStyleId { Val = "Title" }),new Run(new RunProperties(new Bold(),new Color { Val = "000000" },new FontSize { Val = "32" }),new Text("Vairas "+title.ToLowerInvariant()+" demonstration"))));
             body.Append(Paragraph("DEMO — Synthetic template. Not approved for official use."));
             var labels = new Dictionary<string,string> { ["schoolName"] = "School", ["studentName"] = "Student", ["category"] = "Category", ["enrollmentId"] = "Enrollment reference", ["generatedAt"] = "Generated at", ["readiness"] = "Readiness", ["snapshotVersion"] = "Evidence reference", ["missingItems"] = "Outstanding requirements" };
-            if (kind != "TrainingContract") { labels["programVersion"] = "Programme version"; labels["checklistVersion"] = "Checklist version"; labels["ruleSources"] = "Applicable rule editions"; }
+            if (kind != "TrainingContract") { labels["programVersion"] = "Programme version"; labels["checklistVersion"] = "Checklist version"; labels["ruleSources"] = "Applicable rule editions"; labels["confirmedTraining"] = "Confirmed training"; labels["preparedBy"] = "Prepared by (user reference)"; labels["preparedAt"] = "Prepared at"; }
             foreach (var field in labels)
             { body.Append(Paragraph(field.Value,true)); body.Append(new SdtBlock(new SdtProperties(new Tag { Val = field.Key }),new SdtContentBlock(Paragraph("DEMO "+field.Value)))); }
             if (kind != "TrainingContract") body.Append(new SdtBlock(new SdtProperties(new Tag { Val = "evidenceRows" }),new SdtContentBlock(Paragraph("Evidence rows"))));
