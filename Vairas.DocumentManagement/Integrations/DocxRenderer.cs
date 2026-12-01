@@ -70,6 +70,18 @@ public sealed class DocxRenderer(DocumentOptions options, RendererOptions render
                 else content.Append(Paragraph(values[tag]));
             }
             var body = doc.MainDocumentPart.Document.Body!;
+            // AC-040: a completion report always states its preparer, preparation time and confirmed training. A school
+            // template may place these fields itself; whatever it leaves out is added here, so no template can omit them.
+            if (basis.Kind == "CompletionReport" && basis.Evidence is not null)
+            {
+                var placed = body.Descendants<SdtElement>().Select(x => x.SdtProperties?.GetFirstChild<Tag>()?.Val?.Value).ToHashSet();
+                foreach (var (tag, label) in new[] { ("confirmedTraining", "Confirmed training"), ("preparedBy", "Prepared by (user reference)"), ("preparedAt", "Prepared at") })
+                {
+                    if (placed.Contains(tag)) continue;
+                    var line = Paragraph($"{label}: {values[tag]}"); var end = body.GetFirstChild<SectionProperties>();
+                    if (end is null) body.Append(line); else body.InsertBefore(line, end);
+                }
+            }
             var provenance = Paragraph($"Generated artifact {basis.GenerationId?.ToString("D") ?? "demonstration"}. Template version {basis.TemplateVersionId:D}. Generated {basis.GeneratedAt:O}. Evidence {basis.Evidence?.SourceSnapshotVersion ?? "not applicable"}. Current publication and readiness must be checked in Vairas; external copies cannot be recalled.");
             var section = body.GetFirstChild<SectionProperties>(); if (section is null) body.Append(provenance); else body.InsertBefore(provenance,section);
             doc.MainDocumentPart.Document.Save();

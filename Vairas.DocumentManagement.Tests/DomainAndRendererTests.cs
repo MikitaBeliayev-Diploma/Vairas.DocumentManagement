@@ -33,6 +33,28 @@ public sealed class DomainAndRendererTests
         Assert.Contains("Микита Learner",doc.MainDocumentPart!.Document.InnerText); Assert.Contains("Škola <B>",doc.MainDocumentPart.Document.InnerText); Assert.Contains("DEMO",doc.MainDocumentPart.Document.InnerText);
         Assert.Empty(new DocumentFormat.OpenXml.Validation.OpenXmlValidator().Validate(doc));
     }
+    [Fact] public void A_completion_report_names_preparer_time_and_confirmed_training_even_when_the_template_omits_them()
+    {
+        // AC-040. A journal template has none of the three fields; used for a completion report it must still state them.
+        var renderer = new DocxRenderer(new(),new()); byte[] template;
+        using (var buffer = new MemoryStream())
+        {
+            var demo = DocxRenderer.DemoTemplate("CompletionReport"); buffer.Write(demo); buffer.Position = 0;
+            using (var edit = WordprocessingDocument.Open(buffer,true))
+            {
+                foreach (var control in edit.MainDocumentPart!.Document.Descendants<SdtBlock>().Where(x => x.SdtProperties?.GetFirstChild<Tag>()?.Val?.Value is "preparedBy" or "preparedAt" or "confirmedTraining").ToArray()) control.Remove();
+                edit.MainDocumentPart.Document.Save();
+            }
+            template = buffer.ToArray();
+        }
+        var school = Guid.NewGuid(); var enrollment = Guid.NewGuid(); var snapshot = Guid.NewGuid(); var preparer = Guid.NewGuid(); var prepared = new DateTimeOffset(2026,12,1,9,0,0,TimeSpan.Zero);
+        var evidence = new EvidencePayload(school,enrollment,snapshot,"CompletionReport",1,1,"Ready",true,true,DocumentRules.SourceVersion(snapshot,1),"fixture-v1",prepared,[],[],
+            PreparedBy: preparer, ConfirmedTheoryMinutes: 600, ConfirmedPracticalMinutes: 1350);
+        var basis = new RenderBasis("v1","CompletionReport",school,enrollment,Guid.NewGuid(),"School","B","Learner",1,1,1,Guid.NewGuid(),DateTimeOffset.UtcNow,evidence);
+        using var doc = WordprocessingDocument.Open(new MemoryStream(renderer.Fill(template,basis)),false); var text = doc.MainDocumentPart!.Document.InnerText;
+        Assert.Contains(preparer.ToString("D"),text); Assert.Contains("Theory 600 min; practical 1350 min",text); Assert.Contains("2026-12-01T09:00:00",text);
+        Assert.Empty(new DocumentFormat.OpenXml.Validation.OpenXmlValidator().Validate(doc));
+    }
     [Fact] public void Unknown_fields_and_external_relationships_are_rejected_before_conversion()
     {
         var renderer = new DocxRenderer(new(),new()); var bytes = DocxRenderer.DemoTemplate("TrainingContract");
