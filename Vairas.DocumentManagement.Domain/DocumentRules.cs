@@ -19,7 +19,11 @@ public static class DocumentRules
     public static string Digest(ReadOnlySpan<byte> bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
     public static string Digest(string value) => Digest(Encoding.UTF8.GetBytes(value));
     public static string Pointer(Guid? id) => id?.ToString("D") ?? "Unselected";
+    /// <summary>
+    /// US-015/016, AC-039/042: the practical journal and the completion report are administrative documents, prepared and read
+    /// by administrators only. The learner reads only the published training contract, to which the learner is a party.
+    /// </summary>
     public static bool CanRead(bool administrator, bool self, bool assignedTeacher, string kind, bool published) =>
-        administrator || published && (self || assignedTeacher && kind != "TrainingContract");
+        administrator || published && self && kind == "TrainingContract";
     public static string SourceVersion(Guid snapshot, long revision) => $"evidence-{snapshot:D}-{revision}";
 }

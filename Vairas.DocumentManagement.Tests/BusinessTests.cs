@@ -186,7 +186,9 @@ public sealed class BusinessTests
         Assert.Empty(await w.Service.DocumentsAsync(w.School,w.Enrollment,w.Actor,default)); await Error(404,() => w.Service.DocumentAsync(w.School,d.DocumentId,w.Actor,default));
         await Error(403,() => w.Service.VersionCommandAsync(w.School,d.DocumentId,d.Versions[0].DocumentVersionId,"review",new(d.Revision,1,"Not admin."),Guid.NewGuid(),w.Actor,default));
         w.Owners.Admin = true; d = await w.Publish(await w.Review(d)); w.Owners.Admin = false; w.Owners.Self = false; w.Owners.Teacher = true;
-        Assert.Single(await w.Service.DocumentsAsync(w.School,w.Enrollment,w.Actor,default)); w.Owners.Teacher = false; await Error(404,() => w.Service.DocumentAsync(w.School,d.DocumentId,w.Actor,default));
+        // AC-039/042: a published journal or report stays an administrative document; neither the assigned teacher nor the learner reads it.
+        Assert.Empty(await w.Service.DocumentsAsync(w.School,w.Enrollment,w.Actor,default)); await Error(404,() => w.Service.DocumentAsync(w.School,d.DocumentId,w.Actor,default));
+        w.Owners.Teacher = false; w.Owners.Self = true; Assert.Empty(await w.Service.DocumentsAsync(w.School,w.Enrollment,w.Actor,default)); w.Owners.Self = false; await Error(404,() => w.Service.DocumentAsync(w.School,d.DocumentId,w.Actor,default));
     }
     [Fact] public async Task Inbox_duplicates_and_old_revision_hints_do_not_rewind_or_duplicate_audit()
     {

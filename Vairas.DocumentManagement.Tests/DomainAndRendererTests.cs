@@ -18,7 +18,7 @@ public sealed class DomainAndRendererTests
         Assert.True(DocumentRules.CurrentUse("PublishedReady",true,4,4,true)); Assert.False(DocumentRules.CurrentUse("PublishedReady",true,4,5,true));
         Assert.False(DocumentRules.CurrentUse("PublishedReady",true,4,4,false)); Assert.False(DocumentRules.CurrentUse("PublishedReview",true,4,4,true));
         Assert.False(DocumentRules.CanRead(false,false,true,"TrainingContract",true)); Assert.True(DocumentRules.CanRead(false,true,false,"TrainingContract",true));
-        Assert.False(DocumentRules.CanRead(false,true,false,"PracticalJournal",false)); Assert.True(DocumentRules.CanRead(true,false,false,"PracticalJournal",false));
+        Assert.False(DocumentRules.CanRead(false,true,false,"PracticalJournal",false)); Assert.False(DocumentRules.CanRead(false,true,false,"PracticalJournal",true)); Assert.False(DocumentRules.CanRead(false,true,false,"CompletionReport",true)); Assert.False(DocumentRules.CanRead(false,false,true,"PracticalJournal",true)); Assert.True(DocumentRules.CanRead(true,false,false,"PracticalJournal",false));
         Assert.Equal("Unselected",DocumentRules.Pointer(null)); Assert.Equal(64,DocumentRules.Digest("payload").Length);
     }
     [Theory] [InlineData("TrainingContract")] [InlineData("PracticalJournal")] [InlineData("CompletionReport")]

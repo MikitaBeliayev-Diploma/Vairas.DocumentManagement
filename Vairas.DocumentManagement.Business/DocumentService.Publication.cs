@@ -9,7 +9,7 @@ public sealed partial class DocumentService
         if (!a.Administrator && !a.Self && !a.AssignedTeacher) throw DocumentErrors.Missing();
         await using var s = await store.OpenAsync(school,false,ct); var list = new List<DocumentResponse>();
         foreach (var d in (await s.ListAsync<TrainingDocument>(x => x.EnrollmentId == enrollment,ct)).OrderBy(x => x.Kind))
-        { var dto = await DocumentDto(s,d,a.Administrator,ct); if (a.Administrator || dto.Versions.Length > 0) list.Add(dto); }
+        { if (!DocumentRules.CanRead(a.Administrator,a.Self,a.AssignedTeacher,d.Kind,true)) continue; var dto = await DocumentDto(s,d,a.Administrator,ct); if (a.Administrator || dto.Versions.Length > 0) list.Add(dto); }
         return list.ToArray();
     }
     public async Task<DocumentResponse> DocumentAsync(Guid school, Guid document, DocumentActor actor, CancellationToken ct)
@@ -19,7 +19,7 @@ public sealed partial class DocumentService
         var a = await Authority(school,d.EnrollmentId,actor,false,ct);
         if (!a.Administrator && !a.Self && !a.AssignedTeacher) throw DocumentErrors.Missing();
         await using var read = await store.OpenAsync(school,false,ct); var dto = await DocumentDto(read,await Required<TrainingDocument>(read,document,ct),a.Administrator,ct);
-        if (!a.Administrator && dto.Versions.Length == 0) throw DocumentErrors.Missing(); return dto;
+        if (!a.Administrator && (dto.Versions.Length == 0 || !DocumentRules.CanRead(false,a.Self,a.AssignedTeacher,d.Kind,true))) throw DocumentErrors.Missing(); return dto;
     }
     public async Task<CommandResult<DocumentResponse>> VersionCommandAsync(Guid school, Guid document, Guid version, string action, VersionCommandRequest request, Guid operation, DocumentActor actor, CancellationToken ct)
     {
