@@ -24,6 +24,7 @@ public sealed class TestOwners(TestClock clock) : IDocumentOwners
     public Task<DocumentActor> ReadmitAsync(DocumentActor actor, CancellationToken ct) => !Active ? throw DocumentErrors.Denied() : !Available ? throw DocumentErrors.Dependency() : Task.FromResult(actor with { ValidUntil = clock.Time.AddSeconds(30) });
     public Task<DocumentAuthority> AuthorityAsync(Guid school, Guid? enrollment, DocumentActor actor, CancellationToken ct) => !Available ? throw DocumentErrors.Dependency() : !Active ? throw DocumentErrors.Denied() :
         Task.FromResult(new DocumentAuthority(school,actor.UserId,enrollment,enrollment is null ? null : Student,"Synthetic School","B",EnrollmentStatus,SchoolRevision,1,Admin,Self,Teacher,clock.Time.AddSeconds(30)));
+    public Task<string?> UserNameAsync(Guid userId, CancellationToken ct) => Task.FromResult<string?>("Synthetic Administrator");
     public Task<DocumentProfile> ProfileAsync(Guid studentId, CancellationToken ct) => Task.FromResult(new DocumentProfile(Student,"Synthetic","Learner",1));
     public Task<EvidencePayload> EvidenceAsync(Guid school, Guid enrollment, string version, DocumentActor actor, CancellationToken ct) => Task.FromResult(Evidence);
     public Task<OwnerDecisionResponse> DecideAsync(Guid operation, OwnerDecisionRequest request, CancellationToken ct)

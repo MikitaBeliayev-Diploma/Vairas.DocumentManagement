@@ -88,8 +88,12 @@ public sealed partial class DocumentService
                 if (template.Status != "Active") throw DocumentErrors.Rule("TEMPLATE_NO_LONGER_ACTIVE");
                 templateFile = await Required<FileObject>(s,template.FileId,ct); Clean(templateFile,"Template");
             }
+            // AC-040: the report names its preparer. A name that cannot be read does not stop the document; the reference stays.
+            string? preparer = null;
+            if (evidence?.PreparedBy is Guid preparedBy)
+                try { preparer = await owners.UserNameAsync(preparedBy,ct); } catch (BusinessException) { }
             var basis = new RenderBasis("document-basis-v1",job.Kind,school,job.EnrollmentId,student,a.SchoolName,a.Category,$"{profile.FirstName} {profile.LastName}",
-                a.SchoolRevision,a.EnrollmentRevision,profile.Revision,job.TemplateVersionId,job.CreatedAt,evidence,job.Id);
+                a.SchoolRevision,a.EnrollmentRevision,profile.Revision,job.TemplateVersionId,job.CreatedAt,evidence,job.Id,preparer);
             var rendered = await renderer.RenderAsync(await Bytes(templateFile,ct),basis,ct);
             var docx = await StageFile(school,actor.UserId,"Rendered",rendered.Docx,"application/vnd.openxmlformats-officedocument.wordprocessingml.document",ct);
             var pdf = await StageFile(school,actor.UserId,"Rendered",rendered.Pdf,"application/pdf",ct);

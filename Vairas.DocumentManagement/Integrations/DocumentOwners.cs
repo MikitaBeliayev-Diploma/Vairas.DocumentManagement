@@ -23,6 +23,11 @@ public sealed class DocumentOwners(IDependencyTransport transport, IOptions<Depe
     }
     public Task<DocumentAuthority> AuthorityAsync(Guid school, Guid? enrollment, DocumentActor actor, CancellationToken ct) =>
         transport.SendAsync<DocumentAuthority>(options.SchoolBaseUrl,"internal/v1/documents/authority",new { schoolId = school, enrollmentId = enrollment, actorUserId = actor.UserId, teacherId = actor.TeacherId },null,ct);
+    public async Task<string?> UserNameAsync(Guid userId, CancellationToken ct)
+    {
+        var result = await transport.SendAsync<DocumentProfile>(options.UserManagementBaseUrl,$"internal/v1/users/{userId:D}/document-profile",null,null,ct);
+        return result.UserId != userId || string.IsNullOrWhiteSpace(result.FirstName) || string.IsNullOrWhiteSpace(result.LastName) ? null : $"{result.FirstName} {result.LastName}";
+    }
     public async Task<DocumentProfile> ProfileAsync(Guid studentId, CancellationToken ct)
     {
         var binding = await transport.SendAsync<BindingResponse>(options.UserManagementBaseUrl,$"internal/v1/profiles/student/{studentId:D}",null,null,ct);

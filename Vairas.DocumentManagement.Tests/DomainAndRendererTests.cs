@@ -50,9 +50,9 @@ public sealed class DomainAndRendererTests
         var school = Guid.NewGuid(); var enrollment = Guid.NewGuid(); var snapshot = Guid.NewGuid(); var preparer = Guid.NewGuid(); var prepared = new DateTimeOffset(2026,12,1,9,0,0,TimeSpan.Zero);
         var evidence = new EvidencePayload(school,enrollment,snapshot,"CompletionReport",1,1,"Ready",true,true,DocumentRules.SourceVersion(snapshot,1),"fixture-v1",prepared,[],[],
             PreparedBy: preparer, ConfirmedTheoryMinutes: 600, ConfirmedPracticalMinutes: 1350);
-        var basis = new RenderBasis("v1","CompletionReport",school,enrollment,Guid.NewGuid(),"School","B","Learner",1,1,1,Guid.NewGuid(),DateTimeOffset.UtcNow,evidence);
+        var basis = new RenderBasis("v1","CompletionReport",school,enrollment,Guid.NewGuid(),"School","B","Learner",1,1,1,Guid.NewGuid(),DateTimeOffset.UtcNow,evidence,PreparedByName:"Ona Administratorė");
         using var doc = WordprocessingDocument.Open(new MemoryStream(renderer.Fill(template,basis)),false); var text = doc.MainDocumentPart!.Document.InnerText;
-        Assert.Contains(preparer.ToString("D"),text); Assert.Contains("Theory 600 min; practical 1350 min",text); Assert.Contains("2026-12-01T09:00:00",text);
+        Assert.Contains(preparer.ToString("D"),text); Assert.Contains($"Ona Administratorė (user {preparer:D})",text); Assert.Contains("Theory 600 min; practical 1350 min",text); Assert.Contains("2026-12-01T09:00:00",text);
         Assert.Empty(new DocumentFormat.OpenXml.Validation.OpenXmlValidator().Validate(doc));
     }
     [Fact] public void Unknown_fields_and_external_relationships_are_rejected_before_conversion()

@@ -56,7 +56,7 @@ public sealed class DocxRenderer(DocumentOptions options, RendererOptions render
                 ["category"] = basis.Category, ["kind"] = basis.Kind, ["generatedAt"] = basis.GeneratedAt.ToString("O",CultureInfo.InvariantCulture),
                 ["snapshotVersion"] = basis.Evidence?.SourceSnapshotVersion ?? "Not applicable", ["readiness"] = basis.Evidence?.Status ?? "External signature required",
                 ["programVersion"] = basis.Evidence?.ProgramVersionId?.ToString("D") ?? "Not supplied", ["checklistVersion"] = basis.Evidence?.ChecklistVersionId?.ToString("D") ?? "Not supplied",
-                ["preparedBy"] = basis.Evidence?.PreparedBy?.ToString("D") ?? "Not supplied", ["preparedAt"] = basis.Evidence?.PreparedAt.ToString("O",CultureInfo.InvariantCulture) ?? "Not applicable",
+                ["preparedBy"] = basis.Evidence?.PreparedBy is Guid by ? basis.PreparedByName is { Length: > 0 } name ? $"{name} (user {by:D})" : by.ToString("D") : "Not supplied", ["preparedAt"] = basis.Evidence?.PreparedAt.ToString("O",CultureInfo.InvariantCulture) ?? "Not applicable",
                 ["confirmedTraining"] = basis.Evidence is { ConfirmedTheoryMinutes: int theory, ConfirmedPracticalMinutes: int practical } ? $"Theory {theory} min; practical {practical} min" : "Not supplied",
                 ["ruleSources"] = basis.Evidence?.RuleSources is { Length: > 0 } rules ? string.Join("; ",rules.Select(x => $"{x.Code}: {x.Edition} ({x.SourceUri}); {x.Applicability}")) : "Not supplied",
                 ["missingItems"] = basis.Evidence is null ? "No signature validity is asserted." : string.Join("; ",basis.Evidence.Checks.Where(x => x.Outcome != "Satisfied").Select(x => $"{x.Code}/{x.Field}: {x.Explanation}"))
@@ -75,7 +75,7 @@ public sealed class DocxRenderer(DocumentOptions options, RendererOptions render
             if (basis.Kind == "CompletionReport" && basis.Evidence is not null)
             {
                 var placed = body.Descendants<SdtElement>().Select(x => x.SdtProperties?.GetFirstChild<Tag>()?.Val?.Value).ToHashSet();
-                foreach (var (tag, label) in new[] { ("confirmedTraining", "Confirmed training"), ("preparedBy", "Prepared by (user reference)"), ("preparedAt", "Prepared at") })
+                foreach (var (tag, label) in new[] { ("confirmedTraining", "Confirmed training"), ("preparedBy", "Prepared by"), ("preparedAt", "Prepared at") })
                 {
                     if (placed.Contains(tag)) continue;
                     var line = Paragraph($"{label}: {values[tag]}"); var end = body.GetFirstChild<SectionProperties>();
