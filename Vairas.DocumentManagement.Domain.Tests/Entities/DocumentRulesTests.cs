@@ -1,4 +1,4 @@
-namespace Vairas.DocumentManagement.Tests.Domain;
+namespace Vairas.DocumentManagement.Domain.Tests.Entities;
 
 /// <summary>The rules of document versions: their life cycle, current use and who may read them.</summary>
 [TestFixture, Category("Unit")]
@@ -38,5 +38,38 @@ public sealed class DocumentRulesTests
         Assert.That(DocumentRules.CanRead(true, false, false, DocumentKind.PracticalJournal, false), Is.True);
         Assert.That(DocumentRules.Pointer(null), Is.EqualTo("Unselected"));
         Assert.That(DocumentRules.Digest("payload").Length, Is.EqualTo(64));
+    }
+
+    [Test]
+    public void A_digest_is_the_lower_case_sha256_of_the_utf8_text()
+    {
+        Assert.That(
+            DocumentRules.Digest("payload"),
+            Is.EqualTo("239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5")
+        );
+        Assert.That(DocumentRules.Digest("payload"u8), Is.EqualTo(DocumentRules.Digest("payload")));
+    }
+
+    [Test]
+    public void A_pointer_names_the_selected_version_and_a_source_version_names_the_snapshot_and_revision()
+    {
+        var id = Guid.Parse("7b4f3c0e-2a55-4f0c-9b61-0d3a5f1e2c44");
+
+        Assert.That(DocumentRules.Pointer(id), Is.EqualTo("7b4f3c0e-2a55-4f0c-9b61-0d3a5f1e2c44"));
+        Assert.That(
+            DocumentRules.SourceVersion(id, 12),
+            Is.EqualTo("evidence-7b4f3c0e-2a55-4f0c-9b61-0d3a5f1e2c44-12")
+        );
+    }
+
+    [TestCase(DocumentVersionState.PublishedReady, true)]
+    [TestCase(DocumentVersionState.PublishedReview, true)]
+    [TestCase(DocumentVersionState.Prepared, false)]
+    [TestCase(DocumentVersionState.Indeterminate, false)]
+    [TestCase(DocumentVersionState.Stale, false)]
+    [TestCase(DocumentVersionState.Withdrawn, false)]
+    public void Only_the_two_published_states_count_as_published(DocumentVersionState state, bool expected)
+    {
+        Assert.That(DocumentRules.Published(state), Is.EqualTo(expected));
     }
 }

@@ -1,4 +1,4 @@
-namespace Vairas.DocumentManagement.Tests.Integrations;
+namespace Vairas.DocumentManagement.Tests.Workers;
 
 /// <summary>The inbox worker: it survives a broker it cannot reach and trusts only a consistent message envelope.</summary>
 [TestFixture, Category("Unit")]

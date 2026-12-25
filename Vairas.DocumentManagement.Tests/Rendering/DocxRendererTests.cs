@@ -1,4 +1,4 @@
-namespace Vairas.DocumentManagement.Tests.Integrations;
+namespace Vairas.DocumentManagement.Tests.Rendering;
 
 /// <summary>The DOCX renderer: which templates it accepts and what it writes into them.</summary>
 [TestFixture, Category("Unit")]

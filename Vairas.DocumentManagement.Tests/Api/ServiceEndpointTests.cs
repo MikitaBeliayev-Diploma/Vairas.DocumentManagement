@@ -16,6 +16,55 @@ public sealed class ServiceEndpointTests : IntegrationTestBase
         Assert.That(paths.EnumerateObject().Count(), Is.GreaterThanOrEqualTo(20));
     }
 
+    // Development hosts validate the container when it is built: every registered service must be constructible
+    // and no singleton may hold a scoped service. The test host does not do this by default.
+    [Test]
+    public async Task The_service_container_passes_build_and_scope_validation()
+    {
+        await using var factory = Env.Factory.WithWebHostBuilder(builder =>
+            builder.UseDefaultServiceProvider(options =>
+            {
+                options.ValidateOnBuild = true;
+                options.ValidateScopes = true;
+            })
+        );
+        using var client = factory.CreateClient(new() { BaseAddress = new Uri(TestApiFactory.PublicOrigin) });
+
+        using var response = await client.GetAsync("/health/ready");
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+    }
+
+    // The service refuses to start without a connection string instead of failing at the first query.
+    [TestCase("")]
+    [TestCase("   ")]
+    public void A_blank_connection_string_stops_the_service_at_startup(string connection)
+    {
+        using var factory = Env.Factory.WithWebHostBuilder(builder =>
+            builder.UseSetting("ConnectionStrings:" + ConfigurationConstants.ConnectionStringName, connection)
+        );
+
+        var error = Assert.Catch(() => factory.CreateClient());
+
+        Assert.That(error!.ToString(), Does.Contain("is not configured"));
+    }
+
+    // The workers look for work with a connection of their own, so a service that runs them needs it as well.
+    [TestCase("")]
+    [TestCase("   ")]
+    public void A_blank_delivery_connection_string_stops_a_service_that_runs_the_workers(string connection)
+    {
+        using var factory = Env.Factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Documents:WorkersEnabled", "true");
+            builder.UseSetting("ConnectionStrings:" + ConfigurationConstants.DeliveryConnectionStringName, connection);
+        });
+
+        var error = Assert.Catch(() => factory.CreateClient());
+
+        Assert.That(error!.ToString(), Does.Contain("is not configured; the workers need it"));
+    }
+
     [Test]
     public async Task Missing_invalid_expired_foreign_audience_and_foreign_key_tokens_are_denied_with_a_problem()
     {

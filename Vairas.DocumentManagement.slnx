@@ -1,1 +1,9 @@
-<Solution><Project Path="Vairas.DocumentManagement/Vairas.DocumentManagement.csproj"/><Project Path="Vairas.DocumentManagement.Business/Vairas.DocumentManagement.Business.csproj"/><Project Path="Vairas.DocumentManagement.Domain/Vairas.DocumentManagement.Domain.csproj"/><Project Path="Vairas.DocumentManagement.Persistence/Vairas.DocumentManagement.Persistence.csproj"/><Project Path="Vairas.DocumentManagement.Tests/Vairas.DocumentManagement.Tests.csproj"/></Solution>
+<Solution>
+  <Project Path="Vairas.DocumentManagement/Vairas.DocumentManagement.csproj" />
+  <Project Path="Vairas.DocumentManagement.Business/Vairas.DocumentManagement.Business.csproj" />
+  <Project Path="Vairas.DocumentManagement.Business.Tests/Vairas.DocumentManagement.Business.Tests.csproj" />
+  <Project Path="Vairas.DocumentManagement.Domain/Vairas.DocumentManagement.Domain.csproj" />
+  <Project Path="Vairas.DocumentManagement.Domain.Tests/Vairas.DocumentManagement.Domain.Tests.csproj" />
+  <Project Path="Vairas.DocumentManagement.Persistence/Vairas.DocumentManagement.Persistence.csproj" />
+  <Project Path="Vairas.DocumentManagement.Tests/Vairas.DocumentManagement.Tests.csproj" />
+</Solution>
