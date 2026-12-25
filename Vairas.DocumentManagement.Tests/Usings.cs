@@ -36,7 +36,7 @@ global using Vairas.DocumentManagement.Controllers;
 global using Vairas.DocumentManagement.Domain;
 global using Vairas.DocumentManagement.Integrations;
 global using Vairas.DocumentManagement.Middleware;
-global using Vairas.DocumentManagement.Persistance;
+global using Vairas.DocumentManagement.Persistence;
 global using Vairas.DocumentManagement.Tests.Infrastructure;
 global using SdtBlock = DocumentFormat.OpenXml.Wordprocessing.SdtBlock;
 global using Tag = DocumentFormat.OpenXml.Wordprocessing.Tag;

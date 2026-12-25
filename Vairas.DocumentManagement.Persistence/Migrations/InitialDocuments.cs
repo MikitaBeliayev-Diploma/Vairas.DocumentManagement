@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
-namespace Vairas.DocumentManagement.Persistance.Migrations;
+namespace Vairas.DocumentManagement.Persistence.Migrations;
 
 [DbContext(typeof(DocumentDbContext)), Migration("202611240001_InitialDocuments")]
 public sealed class InitialDocuments : Migration

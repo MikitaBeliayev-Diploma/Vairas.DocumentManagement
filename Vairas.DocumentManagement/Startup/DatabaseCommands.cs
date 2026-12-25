@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Vairas.DocumentManagement.Persistance;
-using Vairas.DocumentManagement.Persistance.Migrations;
+using Vairas.DocumentManagement.Persistence;
+using Vairas.DocumentManagement.Persistence.Migrations;
 
 namespace Vairas.DocumentManagement.Startup;
 

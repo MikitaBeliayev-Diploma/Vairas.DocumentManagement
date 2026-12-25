@@ -1,4 +1,4 @@
-namespace Vairas.DocumentManagement.Tests.Persistance;
+namespace Vairas.DocumentManagement.Tests.Persistence;
 
 /// <summary>How a database error becomes an application error.</summary>
 [TestFixture, Category("Unit")]

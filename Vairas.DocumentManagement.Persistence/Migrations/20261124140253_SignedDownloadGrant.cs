@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Vairas.DocumentManagement.Persistance.Migrations
+namespace Vairas.DocumentManagement.Persistence.Migrations
 {
     /// <inheritdoc />
     public partial class SignedDownloadGrant : Migration

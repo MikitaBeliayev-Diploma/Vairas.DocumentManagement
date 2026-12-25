@@ -1,7 +1,7 @@
 using Npgsql;
 using Vairas.DocumentManagement.Business;
 
-namespace Vairas.DocumentManagement.Persistance;
+namespace Vairas.DocumentManagement.Persistence;
 
 public sealed class DeliveryCatalogue(string connection) : IDeliveryCatalogue
 {

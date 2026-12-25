@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Vairas.DocumentManagement.Business;
 using Vairas.DocumentManagement.Configuration.Options;
-using Vairas.DocumentManagement.Persistance;
+using Vairas.DocumentManagement.Persistence;
 
 namespace Vairas.DocumentManagement.Configuration;
 

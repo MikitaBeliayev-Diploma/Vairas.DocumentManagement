@@ -11,7 +11,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
     dotnet tool restore
     if ($LASTEXITCODE -ne 0) { throw 'EF tool restore failed.' }
-    dotnet ef migrations has-pending-model-changes --project Vairas.DocumentManagement.Persistance --startup-project Vairas.DocumentManagement.Persistance --configuration Release --no-build
+    dotnet ef migrations has-pending-model-changes --project Vairas.DocumentManagement.Persistence --startup-project Vairas.DocumentManagement.Persistence --configuration Release --no-build
     if ($LASTEXITCODE -ne 0) { throw 'EF model differs from its snapshot.' }
     dotnet test Vairas.DocumentManagement.Tests -c Release --no-build --no-restore --filter 'Category!=Postgres&Category!=Infrastructure' --settings coverage.runsettings --collect:'XPlat Code Coverage' --logger 'trx;LogFileName=unit.trx' --results-directory (Join-Path $run 'unit')
     if ($LASTEXITCODE -ne 0) { throw 'Unit tests failed.' }

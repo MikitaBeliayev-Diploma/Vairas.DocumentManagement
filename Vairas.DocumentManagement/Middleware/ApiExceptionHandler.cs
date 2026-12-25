@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Vairas.DocumentManagement.Business;
-using Vairas.DocumentManagement.Persistance;
+using Vairas.DocumentManagement.Persistence;
 
 namespace Vairas.DocumentManagement.Middleware;
 

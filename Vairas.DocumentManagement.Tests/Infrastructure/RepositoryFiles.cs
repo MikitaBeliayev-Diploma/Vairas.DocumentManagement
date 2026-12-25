@@ -7,5 +7,5 @@ public static class RepositoryFiles
 
     /// <summary>The grants of the runtime and delivery roles, as the deployment applies them.</summary>
     public static string RuntimeGrants { get; } =
-        Path.Combine(Root, "Vairas.DocumentManagement.Persistance/Migrations/Sql/runtime-grants.sql");
+        Path.Combine(Root, "Vairas.DocumentManagement.Persistence/Migrations/Sql/runtime-grants.sql");
 }

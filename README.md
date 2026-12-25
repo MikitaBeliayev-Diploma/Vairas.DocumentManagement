@@ -11,7 +11,7 @@ trail (ASP.NET Core 10, PostgreSQL, EF Core/Npgsql, Azure Blob/Azurite, ClamAV, 
 | `Vairas.DocumentManagement` | HTTP API: controller, `Configuration/Configure*`, security, owner clients, storage/scanner/renderer adapters, workers, operator commands (`Startup/`) |
 | `Vairas.DocumentManagement.Business` | Document service and ports |
 | `Vairas.DocumentManagement.Domain` | Document rules and entities |
-| `Vairas.DocumentManagement.Persistance` | `DocumentDbContext`, migrations, store, delivery catalogue |
+| `Vairas.DocumentManagement.Persistence` | `DocumentDbContext`, migrations, store, delivery catalogue |
 | `Vairas.DocumentManagement.Tests` | xUnit tests (PostgreSQL, Azurite and ClamAV via Testcontainers) |
 
 ## Dependencies

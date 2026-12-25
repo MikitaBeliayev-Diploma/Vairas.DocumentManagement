@@ -1,4 +1,4 @@
-namespace Vairas.DocumentManagement.Persistance;
+namespace Vairas.DocumentManagement.Persistence;
 
 internal static class CanonicalMappings
 {

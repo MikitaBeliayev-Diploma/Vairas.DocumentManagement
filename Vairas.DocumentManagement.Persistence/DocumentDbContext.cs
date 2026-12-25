@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Vairas.DocumentManagement.Domain;
 
-namespace Vairas.DocumentManagement.Persistance;
+namespace Vairas.DocumentManagement.Persistence;
 
 public sealed class DocumentDbContext(DbContextOptions<DocumentDbContext> options) : DbContext(options)
 {

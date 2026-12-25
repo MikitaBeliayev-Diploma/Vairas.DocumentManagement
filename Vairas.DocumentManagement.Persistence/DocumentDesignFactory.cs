@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace Vairas.DocumentManagement.Persistance;
+namespace Vairas.DocumentManagement.Persistence;
 
 public sealed class DocumentDesignFactory : IDesignTimeDbContextFactory<DocumentDbContext>
 {

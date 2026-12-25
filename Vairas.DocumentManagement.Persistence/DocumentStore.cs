@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Vairas.DocumentManagement.Business;
 using Vairas.DocumentManagement.Domain;
 
-namespace Vairas.DocumentManagement.Persistance;
+namespace Vairas.DocumentManagement.Persistence;
 
 public sealed class DocumentStore(IDbContextFactory<DocumentDbContext> factory) : IDocumentStore
 {

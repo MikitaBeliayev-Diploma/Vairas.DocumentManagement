@@ -5,15 +5,15 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using Vairas.DocumentManagement.Persistance;
+using Vairas.DocumentManagement.Persistence;
 
 #nullable disable
 
-namespace Vairas.DocumentManagement.Persistance.Migrations
+namespace Vairas.DocumentManagement.Persistence.Migrations
 {
     [DbContext(typeof(DocumentDbContext))]
-    [Migration("20261124134100_DocumentMapping")]
-    partial class DocumentMapping
+    [Migration("20261124134831_ExactJobOutcome")]
+    partial class ExactJobOutcome
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -120,6 +120,11 @@ namespace Vairas.DocumentManagement.Persistance.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("lease_until");
 
+                    b.Property<string>("MissingItemsJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("missing_items_json");
+
                     b.Property<DateTimeOffset>("NextAttemptAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("next_attempt_at");
@@ -127,6 +132,10 @@ namespace Vairas.DocumentManagement.Persistance.Migrations
                     b.Property<Guid?>("ReplacesContractId")
                         .HasColumnType("uuid")
                         .HasColumnName("replaces_contract_id");
+
+                    b.Property<Guid?>("ResultVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("result_version_id");
 
                     b.Property<Guid>("SchoolId")
                         .HasColumnType("uuid")

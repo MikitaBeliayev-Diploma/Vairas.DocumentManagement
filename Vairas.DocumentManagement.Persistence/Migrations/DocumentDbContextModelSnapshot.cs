@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using Vairas.DocumentManagement.Persistance;
+using Vairas.DocumentManagement.Persistence;
 
 #nullable disable
 
-namespace Vairas.DocumentManagement.Persistance.Migrations
+namespace Vairas.DocumentManagement.Persistence.Migrations
 {
     [DbContext(typeof(DocumentDbContext))]
     partial class DocumentDbContextModelSnapshot : ModelSnapshot
