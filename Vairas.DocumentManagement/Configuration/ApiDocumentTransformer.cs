@@ -5,6 +5,20 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
     private const string UserSecurityScheme = "bearerAuth";
     private const string SchoolIdParameter = "schoolId";
 
+    /// <summary>
+    /// The order of the tags and of their paths in the document: the order in which a school works with its
+    /// documents. A tag that is not listed here comes after them.
+    /// </summary>
+    private static readonly string[] TagOrder =
+    [
+        "DocumentTemplates",
+        "DocumentFiles",
+        "DocumentGeneration",
+        "TrainingContracts",
+        "TrainingDocuments",
+        "DocumentDownloads",
+    ];
+
     /// <summary>The statuses every operation may answer with a problem response, and what each means.</summary>
     private static readonly IReadOnlyDictionary<string, string> ProblemResponses = new Dictionary<string, string>
     {
@@ -73,7 +87,46 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
             }
         }
 
+        OrderByTag(document);
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Without this the tags and the paths follow the order in which the controllers were found, which says
+    /// nothing to a reader. Paths of one tag keep the order of the actions in their controller.
+    /// </summary>
+    private static void OrderByTag(OpenApiDocument document)
+    {
+        if (document.Tags is not null)
+        {
+            document.Tags = new SortedSet<OpenApiTag>(
+                document.Tags,
+                Comparer<OpenApiTag>.Create(
+                    (left, right) => (Position(left.Name), left.Name).CompareTo((Position(right.Name), right.Name))
+                )
+            );
+        }
+
+        var paths = document.Paths.OrderBy(path => Position(FirstTag(path.Value))).ToList();
+        document.Paths.Clear();
+        foreach (var (route, item) in paths)
+        {
+            document.Paths.Add(route, item);
+        }
+    }
+
+    private static string? FirstTag(IOpenApiPathItem path)
+    {
+        return path
+            .Operations?.Values.SelectMany(operation => operation.Tags ?? Enumerable.Empty<OpenApiTagReference>())
+            .FirstOrDefault()
+            ?.Name;
+    }
+
+    private static int Position(string? tag)
+    {
+        var index = Array.IndexOf(TagOrder, tag);
+        return index < 0 ? TagOrder.Length : index;
     }
 
     private static OpenApiResponse CreateProblemResponse(string description)

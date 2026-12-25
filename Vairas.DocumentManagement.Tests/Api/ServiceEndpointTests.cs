@@ -16,6 +16,34 @@ public sealed class ServiceEndpointTests : IntegrationTestBase
         Assert.That(paths.EnumerateObject().Count(), Is.GreaterThanOrEqualTo(20));
     }
 
+    [Test]
+    public async Task The_api_description_lists_tags_and_paths_in_the_order_a_school_works_with_documents()
+    {
+        using var openapi = JsonDocument.Parse(await ReadText(SendAnonymous(HttpMethod.Get, "/openapi/v1.json")));
+
+        var tags = openapi
+            .RootElement.GetProperty("tags")
+            .EnumerateArray()
+            .Select(tag => tag.GetProperty("name").GetString());
+        var pathTags = openapi
+            .RootElement.GetProperty("paths")
+            .EnumerateObject()
+            .Select(path => path.Value.EnumerateObject().First().Value.GetProperty("tags")[0].GetString())
+            .ToList();
+
+        string[] expected =
+        [
+            "DocumentTemplates",
+            "DocumentFiles",
+            "DocumentGeneration",
+            "TrainingContracts",
+            "TrainingDocuments",
+            "DocumentDownloads",
+        ];
+        Assert.That(tags, Is.EqualTo(expected));
+        Assert.That(pathTags.Distinct(), Is.EqualTo(expected), "Paths of one tag stand together, in the same order.");
+    }
+
     // Development hosts validate the container when it is built: every registered service must be constructible
     // and no singleton may hold a scoped service. The test host does not do this by default.
     [Test]
