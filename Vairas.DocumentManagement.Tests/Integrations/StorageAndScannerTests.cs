@@ -23,18 +23,18 @@ public sealed class StorageAndScannerTests
         var port = azurite.GetMappedPublicPort(10000);
         var connection =
             $"DefaultEndpointsProtocol=http;AccountName=synthetic;AccountKey={storageKey};BlobEndpoint=http://{host}:{port}/synthetic;";
-        var container = BlobFiles.Create(
+        var container = BlobFileStorage.CreateContainerClient(
             new BlobOptions { ConnectionString = connection, Container = "document-integration" }
         );
         await container.CreateIfNotExistsAsync();
-        var files = new BlobFiles(container);
+        var files = new BlobFileStorage(container);
         var bytes = "%PDF-1.7 clean fixture"u8.ToArray();
         await files.PutAsync("school/file", bytes, "application/pdf", default);
         Assert.That(await files.GetAsync("school/file", bytes.Length, default), Is.EqualTo(bytes));
         Assert.ThrowsAsync<Azure.RequestFailedException>(() =>
             files.PutAsync("school/file", [1], "application/pdf", default)
         );
-        var scanner = new ClamScanner(
+        var scanner = new ClamAvFileScanner(
             new()
             {
                 Host = clam.Hostname,
@@ -42,9 +42,9 @@ public sealed class StorageAndScannerTests
                 TimeoutSeconds = 20,
             }
         );
-        Assert.That(await scanner.ScanAsync(bytes, default), Is.EqualTo("Clean"));
+        Assert.That(await scanner.ScanAsync(bytes, default), Is.EqualTo(ScanStatus.Clean));
         var eicar = Encoding.ASCII.GetBytes("X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*");
-        Assert.That(await scanner.ScanAsync(eicar, default), Is.EqualTo("Rejected"));
+        Assert.That(await scanner.ScanAsync(eicar, default), Is.EqualTo(ScanStatus.Rejected));
         using var anonymous = new HttpClient();
         using var response = await anonymous.GetAsync(container.GetBlobClient("school/file").Uri);
         Assert.That(response.IsSuccessStatusCode, Is.False);

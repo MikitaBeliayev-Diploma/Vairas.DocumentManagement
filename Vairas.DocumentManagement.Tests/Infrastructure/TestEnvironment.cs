@@ -28,7 +28,7 @@ public sealed class TestEnvironment : IAsyncDisposable
     public Mock<TimeProvider> Clock { get; } = new() { CallBase = true };
 
     /// <summary>The private file storage. It is not a neighbour service with an HTTP API, so it is a mock.</summary>
-    public Mock<IPrivateFiles> Files { get; } = new();
+    public Mock<IFileStorage> Files { get; } = new();
 
     /// <summary>What the file storage holds, by storage key. A test changes the bytes to imitate corruption.</summary>
     public ConcurrentDictionary<string, byte[]> StoredFiles { get; } = new();
@@ -186,20 +186,20 @@ public sealed class TestEnvironment : IAsyncDisposable
         Scanner.Reset();
         Scanner
             .Setup(x => x.ScanAsync(It.IsAny<byte[]>(), It.IsAny<CancellationToken>()))
-            .Returns(() => Task.FromResult(ScanStatus));
+            .Returns(() => Task.FromResult(Enum.Parse<ScanStatus>(ScanStatus)));
     }
 
     private void RendererProducesFixedOutput()
     {
         Renderer.Reset();
         Renderer
-            .Setup(x => x.ValidateTemplate(It.IsAny<byte[]>(), It.IsAny<string>()))
-            .Callback<byte[], string>(
+            .Setup(x => x.ValidateTemplate(It.IsAny<byte[]>(), It.IsAny<DocumentKind?>()))
+            .Callback<byte[], DocumentKind?>(
                 (docx, _) =>
                 {
                     if (docx.Length == 0)
                     {
-                        throw DocumentErrors.Invalid();
+                        throw new BadRequestException();
                     }
                 }
             );
@@ -207,7 +207,7 @@ public sealed class TestEnvironment : IAsyncDisposable
             .Setup(x => x.RenderAsync(It.IsAny<byte[]>(), It.IsAny<RenderBasis>(), It.IsAny<CancellationToken>()))
             .Returns(() =>
                 RendererFails
-                    ? Task.FromException<RenderOutput>(DocumentErrors.Dependency("RENDERER_TIMEOUT"))
+                    ? Task.FromException<RenderOutput>(new ServiceUnavailableException(ErrorMessages.RendererTimeout))
                     : Task.FromResult(
                         new RenderOutput("DOCX fixture"u8.ToArray(), "%PDF-1.7 fixture"u8.ToArray(), "test-renderer")
                     )

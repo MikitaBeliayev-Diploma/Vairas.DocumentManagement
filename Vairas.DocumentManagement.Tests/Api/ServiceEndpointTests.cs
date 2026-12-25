@@ -54,7 +54,7 @@ public sealed class ServiceEndpointTests : IntegrationTestBase
                 HttpStatusCode.BadRequest,
                 Send(HttpMethod.Post, Templates, new { kind = "PracticalJournal", name = "x" })
             ),
-            Is.EqualTo("IDEMPOTENCY_KEY_REQUIRED")
+            Is.EqualTo("VALIDATION_FAILED")
         );
         await Expect(
             HttpStatusCode.BadRequest,

@@ -10,7 +10,7 @@ public sealed class TestApiFactory(
     DependencyServer dependencies,
     ServerLog serverLog,
     TimeProvider clock,
-    IPrivateFiles files,
+    IFileStorage files,
     IFileScanner scanner,
     IDocumentRenderer renderer
 ) : WebApplicationFactory<Program>
@@ -57,7 +57,7 @@ public sealed class TestApiFactory(
 
             services.RemoveAll<TimeProvider>();
             services.AddSingleton(clock);
-            services.RemoveAll<IPrivateFiles>();
+            services.RemoveAll<IFileStorage>();
             services.AddSingleton(files);
             services.RemoveAll<IFileScanner>();
             services.AddSingleton(scanner);

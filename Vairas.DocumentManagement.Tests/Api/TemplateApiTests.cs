@@ -95,8 +95,8 @@ public sealed class TemplateApiTests : IntegrationTestBase
         template = await Read<TemplateResponse>(
             Activate(template.TemplateId, template.Versions[^1].TemplateVersionId, template.Revision, "Replace.")
         );
-        Assert.That(template.Versions[0].Status, Is.EqualTo("Archived"));
-        Assert.That(template.Versions[1].Status, Is.EqualTo("Active"));
+        Assert.That(template.Versions[0].Status, Is.EqualTo(TemplateVersionStatus.Archived));
+        Assert.That(template.Versions[1].Status, Is.EqualTo(TemplateVersionStatus.Active));
         await Expect(
             HttpStatusCode.NotFound,
             Archive(Guid.NewGuid(), template.Versions[1].TemplateVersionId, 1, "Wrong owner.")

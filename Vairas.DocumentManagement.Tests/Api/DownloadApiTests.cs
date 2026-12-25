@@ -44,7 +44,7 @@ public sealed class DownloadApiTests : IntegrationTestBase
 
         Assert.That(
             await ProblemCode(HttpStatusCode.ServiceUnavailable, FollowDownload(link)),
-            Is.EqualTo("FILE_INTEGRITY_FAILURE")
+            Is.EqualTo("DEPENDENCY_UNAVAILABLE")
         );
 
         Env.Advance(TimeSpan.FromMinutes(2));

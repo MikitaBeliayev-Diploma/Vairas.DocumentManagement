@@ -55,7 +55,7 @@ public sealed class DocumentInboxWorkerTests
             ["correlationId"] = "contract-fixture",
         };
         var body = BinaryData.FromString(
-            Wire.Save(
+            StoredJson.Serialize(
                 new
                 {
                     schoolId = school,
@@ -72,13 +72,13 @@ public sealed class DocumentInboxWorkerTests
             properties: headers
         );
         Assert.That(DocumentInboxWorker.Decode(valid, "learning").EnrollmentId, Is.EqualTo(enrollment));
-        Assert.Catch<BusinessException>(() => DocumentInboxWorker.Decode(valid, "school"));
+        Assert.Catch<VairasBaseException>(() => DocumentInboxWorker.Decode(valid, "school"));
         var conflict = ServiceBusModelFactory.ServiceBusReceivedMessage(
             body,
             messageId: Guid.NewGuid().ToString("D"),
             subject: "TrainingEvidenceInvalidated",
             properties: headers
         );
-        Assert.Catch<BusinessException>(() => DocumentInboxWorker.Decode(conflict, "learning"));
+        Assert.Catch<VairasBaseException>(() => DocumentInboxWorker.Decode(conflict, "learning"));
     }
 }

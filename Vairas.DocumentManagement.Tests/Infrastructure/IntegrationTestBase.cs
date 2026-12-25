@@ -7,7 +7,7 @@ namespace Vairas.DocumentManagement.Tests.Infrastructure;
 /// </summary>
 public abstract class IntegrationTestBase
 {
-    protected static readonly JsonSerializerOptions Json = Wire.Json;
+    protected static readonly JsonSerializerOptions Json = StoredJson.Options;
 
     protected TestEnvironment Env { get; private set; } = null!;
 
@@ -372,7 +372,7 @@ public abstract class IntegrationTestBase
         );
         await ProcessJobAsync(accepted.JobId);
         var job = await JobAsync(accepted.JobId);
-        Assert.That(job.Status, Is.EqualTo("Completed"));
+        Assert.That(job.Status, Is.EqualTo(JobStatus.Completed));
         return await DocumentAsync(job.DocumentId!.Value);
     }
 
@@ -418,31 +418,35 @@ public abstract class IntegrationTestBase
     /// <summary>Runs one generation attempt, as the background worker does for a due job.</summary>
     protected Task ProcessJobAsync(Guid job)
     {
-        return RunWorkerStepAsync(service => service.ProcessJobAsync(Env.School, job, default));
+        return RunWorkerStepAsync<IGenerationJobProcessor>(service => service.ProcessAsync(Env.School, job, default));
     }
 
     /// <summary>Runs one attempt to finish a Ready publication, as the background worker does.</summary>
     protected Task ProcessPublicationAsync(Guid operation)
     {
-        return RunWorkerStepAsync(service => service.ProcessPublicationAsync(Env.School, operation, default));
+        return RunWorkerStepAsync<IDocumentPublicationService>(service =>
+            service.ProcessPublicationAsync(Env.School, operation, default)
+        );
     }
 
     /// <summary>Compares the stored evidence revision of the enrollment with Learning Tracking, as the worker does.</summary>
     protected Task ReconcileAsync()
     {
-        return RunWorkerStepAsync(service => service.ReconcileAsync(Env.School, Env.Enrollment, default));
+        return RunWorkerStepAsync<IEvidenceInvalidationService>(service =>
+            service.ReconcileAsync(Env.School, Env.Enrollment, default)
+        );
     }
 
     /// <summary>Scans one pending file, as the background worker does.</summary>
     protected Task ScanFileAsync(Guid file)
     {
-        return RunWorkerStepAsync(service => service.ScanFileAsync(Env.School, file, default));
+        return RunWorkerStepAsync<IFileContentService>(service => service.ScanAsync(Env.School, file, default));
     }
 
     /// <summary>Handles one message of a neighbour service, as the inbox worker does after decoding it.</summary>
     protected Task ConsumeAsync(SourceEvent message)
     {
-        return RunWorkerStepAsync(service => service.ConsumeAsync(message, default));
+        return RunWorkerStepAsync<IEvidenceInvalidationService>(service => service.ConsumeAsync(message, default));
     }
 
     /// <summary>The first column of the rows a query returns, read as the owner of the schema.</summary>
@@ -456,9 +460,11 @@ public abstract class IntegrationTestBase
         return TestDatabase.ScalarAsync(Env.Database.OwnerConnection, sql);
     }
 
-    private async Task RunWorkerStepAsync(Func<DocumentService, Task> step)
+    /// <summary>Runs one step of background work in a scope of its own, as the workers do.</summary>
+    private async Task RunWorkerStepAsync<TService>(Func<TService, Task> step)
+        where TService : notnull
     {
         await using var scope = Env.Factory.Services.CreateAsyncScope();
-        await step(scope.ServiceProvider.GetRequiredService<DocumentService>());
+        await step(scope.ServiceProvider.GetRequiredService<TService>());
     }
 }

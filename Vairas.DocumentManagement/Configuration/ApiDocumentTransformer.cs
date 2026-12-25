@@ -1,10 +1,23 @@
-using Microsoft.AspNetCore.OpenApi;
-using Microsoft.OpenApi;
-
 namespace Vairas.DocumentManagement.Configuration;
 
 public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
 {
+    private const string UserSecurityScheme = "bearerAuth";
+    private const string SchoolIdParameter = "schoolId";
+
+    /// <summary>The statuses every operation may answer with a problem response, and what each means.</summary>
+    private static readonly IReadOnlyDictionary<string, string> ProblemResponses = new Dictionary<string, string>
+    {
+        ["400"] = "Invalid input",
+        ["401"] = "Authentication required",
+        ["403"] = "Access denied",
+        ["404"] = "Resource missing or concealed",
+        ["409"] = "Revision or idempotency conflict",
+        ["422"] = "Business rule rejected",
+        ["429"] = "Rate limit exceeded",
+        ["503"] = "Dependency unavailable; retry the same operation",
+    };
+
     public Task TransformAsync(
         OpenApiDocument document,
         OpenApiDocumentTransformerContext context,
@@ -18,7 +31,7 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
         document.Components ??= new();
         document.Components.SecuritySchemes = new Dictionary<string, IOpenApiSecurityScheme>
         {
-            ["bearerAuth"] = new OpenApiSecurityScheme
+            [UserSecurityScheme] = new OpenApiSecurityScheme
             {
                 Type = SecuritySchemeType.Http,
                 Scheme = "bearer",
@@ -27,73 +40,74 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
         };
         foreach (var path in document.Paths.Values)
         {
-            foreach (var pair in path.Operations ?? [])
+            foreach (var operation in (path.Operations ?? []).Values)
             {
-                var operation = pair.Value;
-                operation.Security = [new() { [new OpenApiSecuritySchemeReference("bearerAuth", document)] = [] }];
+                operation.Security =
+                [
+                    new() { [new OpenApiSecuritySchemeReference(UserSecurityScheme, document)] = [] },
+                ];
                 operation.Responses ??= new();
-                foreach (var code in new[] { "400", "401", "403", "404", "409", "422", "429", "503" })
+                foreach (var (status, description) in ProblemResponses)
                 {
-                    operation.Responses.TryAdd(
-                        code,
-                        new OpenApiResponse
-                        {
-                            Description = code switch
-                            {
-                                "400" => "Invalid input",
-                                "401" => "Authentication required",
-                                "403" => "Access denied",
-                                "404" => "Resource missing or concealed",
-                                "409" => "Revision or idempotency conflict",
-                                "422" => "Business rule rejected",
-                                "429" => "Rate limit exceeded",
-                                _ => "Dependency unavailable; retry the same operation",
-                            },
-                            Content = new Dictionary<string, OpenApiMediaType>
-                            {
-                                ["application/problem+json"] = new()
-                                {
-                                    Schema = new OpenApiSchema
-                                    {
-                                        Type = JsonSchemaType.Object,
-                                        Required = new HashSet<string> { "title", "status", "code", "correlationId" },
-                                        Properties = new Dictionary<string, IOpenApiSchema>
-                                        {
-                                            ["title"] = new OpenApiSchema { Type = JsonSchemaType.String },
-                                            ["status"] = new OpenApiSchema { Type = JsonSchemaType.Integer },
-                                            ["code"] = new OpenApiSchema { Type = JsonSchemaType.String },
-                                            ["correlationId"] = new OpenApiSchema { Type = JsonSchemaType.String },
-                                        },
-                                    },
-                                },
-                            },
-                        }
-                    );
+                    operation.Responses.TryAdd(status, CreateProblemResponse(description));
                 }
 
-                if (pair.Key != HttpMethod.Get && pair.Key != HttpMethod.Head)
+                foreach (var parameter in operation.Parameters ?? [])
                 {
-                    operation.Parameters ??= [];
-                    operation.Parameters.Add(
-                        new OpenApiParameter
-                        {
-                            Name = "Idempotency-Key",
-                            In = ParameterLocation.Header,
-                            Required = true,
-                            Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "uuid" },
-                        }
-                    );
-                }
-                foreach (var p in operation.Parameters ?? [])
-                {
-                    if (p is OpenApiParameter parameter && p.Name == "schoolId")
+                    if (parameter is not OpenApiParameter p)
                     {
-                        parameter.Required = true;
+                        continue;
+                    }
+
+                    if (p.Name == ApiConstants.IdempotencyKeyHeader)
+                    {
+                        p.Required = true;
+                        p.Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "uuid" };
+                    }
+
+                    if (p.Name == SchoolIdParameter)
+                    {
+                        p.Required = true;
                     }
                 }
             }
         }
 
         return Task.CompletedTask;
+    }
+
+    private static OpenApiResponse CreateProblemResponse(string description)
+    {
+        return new OpenApiResponse
+        {
+            Description = description,
+            Content = new Dictionary<string, OpenApiMediaType>
+            {
+                [ApiConstants.ProblemContentType] = new()
+                {
+                    Schema = new OpenApiSchema
+                    {
+                        Type = JsonSchemaType.Object,
+                        Required = new HashSet<string>
+                        {
+                            "title",
+                            "status",
+                            ApiConstants.ProblemCodeField,
+                            ApiConstants.ProblemCorrelationIdField,
+                        },
+                        Properties = new Dictionary<string, IOpenApiSchema>
+                        {
+                            ["title"] = new OpenApiSchema { Type = JsonSchemaType.String },
+                            ["status"] = new OpenApiSchema { Type = JsonSchemaType.Integer },
+                            [ApiConstants.ProblemCodeField] = new OpenApiSchema { Type = JsonSchemaType.String },
+                            [ApiConstants.ProblemCorrelationIdField] = new OpenApiSchema
+                            {
+                                Type = JsonSchemaType.String,
+                            },
+                        },
+                    },
+                },
+            },
+        };
     }
 }

@@ -40,11 +40,11 @@ public sealed class ContractApiTests : IntegrationTestBase
             HttpStatusCode.Accepted
         );
         await ProcessJobAsync(replaced.JobId);
-        Assert.That((await ContractAsync(contract.ContractId)).Status, Is.EqualTo("Signed"));
+        Assert.That((await ContractAsync(contract.ContractId)).Status, Is.EqualTo(ContractStatus.Signed));
         Assert.That(await ContractHistoryAsync(contract.ContractId), Is.Not.Empty);
 
         contract = await Read<ContractResponse>(Cancel(contract.ContractId, contract.Revision, "Cancelled by school."));
-        Assert.That(contract.Status, Is.EqualTo("Cancelled"));
+        Assert.That(contract.Status, Is.EqualTo(ContractStatus.Cancelled));
         await Expect(
             HttpStatusCode.UnprocessableEntity,
             Attach(contract.ContractId, new(file.FileId, contract.Revision, Env.Now, "No."))
@@ -102,7 +102,7 @@ public sealed class ContractApiTests : IntegrationTestBase
         );
         await ProcessJobAsync(job.JobId);
         var completed = await JobAsync(job.JobId);
-        Assert.That(completed.Status, Is.EqualTo("Completed"));
+        Assert.That(completed.Status, Is.EqualTo(JobStatus.Completed));
         var contract = await ContractAsync(completed.DocumentId!.Value);
         var file = await Read<FileResponse>(
             Upload("SignedCopy", "%PDF-1.7 signed fixture"u8.ToArray()),

@@ -1,91 +1,113 @@
-using Vairas.DocumentManagement.Business;
-using Vairas.DocumentManagement.Integrations;
-
 namespace Vairas.DocumentManagement.Startup;
 
 /// <summary>Development-only installation of DEMO templates; requires VAIRAS_DEMO=on.</summary>
 public static class DemoSeed
 {
+    private const string ActivationReason = "Explicit DEMO installation.";
+
+    /// <summary>
+    /// Creates, for every kind of document, a template with one active version, acting as the administrator named
+    /// in the environment. The operation IDs are derived from the school and the kind, so running the command again
+    /// repeats nothing.
+    /// </summary>
     public static async Task RunAsync(WebApplication app)
     {
-        if (!app.Environment.IsDevelopment() || Environment.GetEnvironmentVariable("VAIRAS_DEMO") != "on")
+        if (
+            !app.Environment.IsDevelopment()
+            || Environment.GetEnvironmentVariable(ConfigurationConstants.DemoVariable)
+                != ConfigurationConstants.DemoEnabledValue
+        )
         {
-            throw new InvalidOperationException("Demo seed requires Development and VAIRAS_DEMO=on.");
+            throw new InvalidOperationException(
+                $"Demo seed requires Development and {ConfigurationConstants.DemoVariable}={ConfigurationConstants.DemoEnabledValue}."
+            );
         }
 
-        Guid Required(string name) =>
-            Guid.Parse(
-                Environment.GetEnvironmentVariable(name) ?? throw new InvalidOperationException("Missing " + name)
-            );
-        var school = Required("VAIRAS_DEMO_SCHOOL");
+        var schoolId = ReadRequiredId(ConfigurationConstants.DemoSchoolVariable);
         var actor = new DocumentActor(
-            Required("VAIRAS_DEMO_IDENTITY"),
-            Required("VAIRAS_DEMO_SESSION"),
-            Required("VAIRAS_DEMO_USER"),
+            ReadRequiredId(ConfigurationConstants.DemoIdentityVariable),
+            ReadRequiredId(ConfigurationConstants.DemoSessionVariable),
+            ReadRequiredId(ConfigurationConstants.DemoUserVariable),
             null,
             null,
-            DateTimeOffset.UtcNow.AddSeconds(30),
+            DateTimeOffset.UtcNow.AddSeconds(IntegrationConstants.ActorTrustSeconds),
             Guid.NewGuid().ToString("D")
         );
         using var scope = app.Services.CreateScope();
-        var service = scope.ServiceProvider.GetRequiredService<IDocumentService>();
-        var owners = scope.ServiceProvider.GetRequiredService<IDocumentOwners>();
-        foreach (var kind in Vairas.DocumentManagement.Domain.DocumentRules.Kinds)
+        var authorization = scope.ServiceProvider.GetRequiredService<IDocumentAuthorizationService>();
+        var templates = scope.ServiceProvider.GetRequiredService<IDocumentTemplateService>();
+        var files = scope.ServiceProvider.GetRequiredService<IDocumentFileService>();
+        var ct = CancellationToken.None;
+        foreach (var kind in Enum.GetValues<DocumentKind>())
         {
-            Guid Key(string command) =>
-                new(
-                    System
-                        .Security.Cryptography.SHA256.HashData(
-                            System.Text.Encoding.UTF8.GetBytes($"{school:D}:{kind}:{command}:v1")
-                        )
-                        .AsSpan(0, 16)
-                );
-            actor = await owners.ReadmitAsync(actor, CancellationToken.None);
-            var t = (
-                await service.CreateTemplateAsync(
-                    school,
-                    new(kind, "DEMO " + kind),
-                    Key("template"),
-                    actor,
-                    CancellationToken.None
-                )
-            ).Value;
-            var f = (
-                await service.UploadAsync(
-                    school,
-                    "Template",
-                    DocxRenderer.DemoTemplate(kind),
-                    Key("upload"),
-                    actor,
-                    CancellationToken.None
-                )
-            ).Value;
-            if ((await service.FileAsync(school, f.FileId, actor, CancellationToken.None)).ScanStatus != "Clean")
+            actor = await authorization.ReadmitAsync(actor, ct);
+            var created = await templates.CreateTemplateAsync(
+                new()
+                {
+                    SchoolId = schoolId,
+                    OperationId = DeriveOperationId(schoolId, kind, "template"),
+                    Kind = kind.ToString(),
+                    Name = "DEMO " + kind,
+                },
+                actor,
+                ct
+            );
+            var uploaded = await files.UploadFileAsync(
+                new()
+                {
+                    SchoolId = schoolId,
+                    OperationId = DeriveOperationId(schoolId, kind, "upload"),
+                    Purpose = nameof(FilePurpose.Template),
+                    Content = DemoTemplates.Create(kind),
+                },
+                actor,
+                ct
+            );
+            var file = await files.GetFileAsync(schoolId, uploaded.Value.FileId, actor, ct);
+            if (file.ScanStatus != ScanStatus.Clean)
             {
                 throw new InvalidOperationException("Wait for scanner recovery and rerun the same seed command.");
             }
 
-            var version = (
-                await service.AddVersionAsync(
-                    school,
-                    t.TemplateId,
-                    f.FileId,
-                    t.Revision,
-                    Key("version"),
-                    actor,
-                    CancellationToken.None
-                )
-            ).Value;
-            await service.TemplateLifecycleAsync(
-                school,
-                t.TemplateId,
-                version.Versions[^1].TemplateVersionId,
-                "activate",
-                new(version.Revision, "Explicit DEMO installation."),
-                Key("activate"),
+            var withVersion = await templates.AddVersionAsync(
+                new()
+                {
+                    SchoolId = schoolId,
+                    TemplateId = created.Value.TemplateId,
+                    OperationId = DeriveOperationId(schoolId, kind, "version"),
+                    FileId = file.FileId,
+                    ExpectedRevision = created.Value.Revision,
+                },
                 actor,
-                CancellationToken.None
+                ct
+            );
+            await templates.ActivateVersionAsync(
+                new()
+                {
+                    SchoolId = schoolId,
+                    TemplateId = created.Value.TemplateId,
+                    VersionId = withVersion.Value.Versions[^1].TemplateVersionId,
+                    OperationId = DeriveOperationId(schoolId, kind, "activate"),
+                    ExpectedRevision = withVersion.Value.Revision,
+                    Reason = ActivationReason,
+                },
+                actor,
+                ct
             );
         }
+    }
+
+    private static Guid ReadRequiredId(string variable)
+    {
+        return Guid.Parse(
+            Environment.GetEnvironmentVariable(variable) ?? throw new InvalidOperationException("Missing " + variable)
+        );
+    }
+
+    /// <summary>The same school, kind and step always give the same operation ID.</summary>
+    private static Guid DeriveOperationId(Guid schoolId, DocumentKind kind, string step)
+    {
+        var name = Encoding.UTF8.GetBytes($"{schoolId:D}:{kind}:{step}:v1");
+        return new Guid(SHA256.HashData(name).AsSpan(0, 16));
     }
 }

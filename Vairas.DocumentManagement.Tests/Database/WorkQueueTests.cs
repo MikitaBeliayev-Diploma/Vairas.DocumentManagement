@@ -12,9 +12,9 @@ public sealed class WorkQueueTests : IntegrationTestBase
             Generate("PracticalJournal", new(Env.Dependencies.Evidence.SourceSnapshotVersion)),
             HttpStatusCode.Accepted
         );
-        var catalogue = new DeliveryCatalogue(Env.Database.DeliveryConnection);
+        var queue = new WorkQueueRepository(Env.Database.DeliveryConnection);
 
-        Assert.That(await catalogue.JobsAsync(default), Does.Contain((Env.School, job.JobId)));
+        Assert.That(await queue.ListPendingJobsAsync(default), Does.Contain(new WorkItem(Env.School, job.JobId)));
 
         await using var db = new NpgsqlConnection(Env.Database.DeliveryConnection);
         await db.OpenAsync();

@@ -10,7 +10,7 @@ public sealed class DocumentFileApiTests : IntegrationTestBase
         Env.ScanStatus = "Pending";
         var key = Guid.NewGuid();
         var file = await Read<FileResponse>(Upload("Template", "DOCX"u8.ToArray(), key), HttpStatusCode.Created);
-        Assert.That(file.ScanStatus, Is.EqualTo("Pending"));
+        Assert.That(file.ScanStatus, Is.EqualTo(ScanStatus.Pending));
 
         // The same upload again: 200 with the stored answer, not a second file.
         await Expect(HttpStatusCode.OK, Upload("Template", "DOCX"u8.ToArray(), key));
@@ -26,7 +26,7 @@ public sealed class DocumentFileApiTests : IntegrationTestBase
         await ScanFileAsync(file.FileId);
         await ScanFileAsync(file.FileId);
 
-        Assert.That((await FileAsync(file.FileId)).ScanStatus, Is.EqualTo("Clean"));
+        Assert.That((await FileAsync(file.FileId)).ScanStatus, Is.EqualTo(ScanStatus.Clean));
     }
 
     [Test]
@@ -34,7 +34,7 @@ public sealed class DocumentFileApiTests : IntegrationTestBase
     {
         Env.ScanStatus = "Rejected";
         var file = await Read<FileResponse>(Upload("SignedCopy", "%PDF-1.7 test"u8.ToArray()), HttpStatusCode.Created);
-        Assert.That(file.ScanStatus, Is.EqualTo("Rejected"));
+        Assert.That(file.ScanStatus, Is.EqualTo(ScanStatus.Rejected));
 
         await Expect(HttpStatusCode.BadRequest, Upload("SignedCopy", "not pdf"u8.ToArray()));
         await Expect(HttpStatusCode.BadRequest, Upload("Rendered", [1]));
@@ -46,7 +46,7 @@ public sealed class DocumentFileApiTests : IntegrationTestBase
     {
         var uploaded = await ReadText(Upload("Template", "DOCX fixture"u8.ToArray()), HttpStatusCode.Created);
         var file = JsonSerializer.Deserialize<FileResponse>(uploaded, Json)!;
-        Assert.That(file.ScanStatus, Is.EqualTo("Clean"));
+        Assert.That(file.ScanStatus, Is.EqualTo(ScanStatus.Clean));
         Assert.That(file.Sha256, Has.Length.EqualTo(64));
         Assert.That(uploaded, Does.Not.Contain("blob").IgnoreCase);
 

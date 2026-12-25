@@ -4,25 +4,25 @@ namespace Vairas.DocumentManagement.Tests.Integrations;
 [TestFixture, Category("Unit")]
 public sealed class DocxRendererTests
 {
-    [TestCase("TrainingContract")]
-    [TestCase("PracticalJournal")]
-    [TestCase("CompletionReport")]
-    public void Demo_templates_are_valid_and_fill_exact_unicode_inputs(string kind)
+    [TestCase(DocumentKind.TrainingContract)]
+    [TestCase(DocumentKind.PracticalJournal)]
+    [TestCase(DocumentKind.CompletionReport)]
+    public void Demo_templates_are_valid_and_fill_exact_unicode_inputs(DocumentKind kind)
     {
         var renderer = new DocxRenderer(new(), new());
-        var template = DocxRenderer.DemoTemplate(kind);
+        var template = DemoTemplates.Create(kind);
         renderer.ValidateTemplate(template, kind);
         var school = Guid.NewGuid();
         var enrollment = Guid.NewGuid();
         var snapshot = Guid.NewGuid();
         var evidence =
-            kind == "TrainingContract"
+            kind == DocumentKind.TrainingContract
                 ? null
                 : new EvidencePayload(
                     school,
                     enrollment,
                     snapshot,
-                    kind,
+                    kind.ToString(),
                     1,
                     1,
                     "Ready",
@@ -81,7 +81,7 @@ public sealed class DocxRendererTests
         byte[] template;
         using (var buffer = new MemoryStream())
         {
-            var demo = DocxRenderer.DemoTemplate("CompletionReport");
+            var demo = DemoTemplates.Create(DocumentKind.CompletionReport);
             buffer.Write(demo);
             buffer.Position = 0;
             using (var edit = WordprocessingDocument.Open(buffer, true))
@@ -130,7 +130,7 @@ public sealed class DocxRendererTests
         );
         var basis = new RenderBasis(
             "v1",
-            "CompletionReport",
+            DocumentKind.CompletionReport,
             school,
             enrollment,
             Guid.NewGuid(),
@@ -163,7 +163,7 @@ public sealed class DocxRendererTests
         byte[] template;
         using (var buffer = new MemoryStream())
         {
-            var demo = DocxRenderer.DemoTemplate("PracticalJournal");
+            var demo = DemoTemplates.Create(DocumentKind.PracticalJournal);
             buffer.Write(demo);
             buffer.Position = 0;
             using (var edit = WordprocessingDocument.Open(buffer, true))
@@ -228,7 +228,7 @@ public sealed class DocxRendererTests
         );
         var basis = new RenderBasis(
             "v1",
-            "PracticalJournal",
+            DocumentKind.PracticalJournal,
             school,
             enrollment,
             Guid.NewGuid(),
@@ -257,7 +257,7 @@ public sealed class DocxRendererTests
     public void Unknown_fields_and_external_relationships_are_rejected_before_conversion()
     {
         var renderer = new DocxRenderer(new(), new());
-        var bytes = DocxRenderer.DemoTemplate("TrainingContract");
+        var bytes = DemoTemplates.Create(DocumentKind.TrainingContract);
         using var buffer = new MemoryStream();
         buffer.Write(bytes);
         buffer.Position = 0;
@@ -266,7 +266,9 @@ public sealed class DocxRendererTests
             document.MainDocumentPart!.Document.Descendants<Tag>().First().Val = "execute";
             document.MainDocumentPart.Document.Save();
         }
-        Assert.Catch<BusinessException>(() => renderer.ValidateTemplate(buffer.ToArray(), "TrainingContract"));
+        Assert.Catch<VairasBaseException>(() =>
+            renderer.ValidateTemplate(buffer.ToArray(), DocumentKind.TrainingContract)
+        );
         using var other = new MemoryStream();
         other.Write(bytes);
         other.Position = 0;
@@ -278,6 +280,8 @@ public sealed class DocxRendererTests
             );
         }
 
-        Assert.Catch<BusinessException>(() => renderer.ValidateTemplate(other.ToArray(), "TrainingContract"));
+        Assert.Catch<VairasBaseException>(() =>
+            renderer.ValidateTemplate(other.ToArray(), DocumentKind.TrainingContract)
+        );
     }
 }

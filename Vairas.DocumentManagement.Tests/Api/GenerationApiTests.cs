@@ -28,7 +28,7 @@ public sealed class GenerationApiTests : IntegrationTestBase
             await ReadText(Generate("PracticalJournal", request, key), HttpStatusCode.Accepted),
             Is.EqualTo(accepted)
         );
-        Assert.That((await JobAsync(job.JobId)).Status, Is.EqualTo("Pending"));
+        Assert.That((await JobAsync(job.JobId)).Status, Is.EqualTo(JobStatus.Pending));
         Assert.That(template.TemplateId, Is.Not.EqualTo(Guid.Empty));
     }
 
@@ -43,7 +43,7 @@ public sealed class GenerationApiTests : IntegrationTestBase
 
         Env.RendererFails = true;
         await ProcessJobAsync(job.JobId);
-        Assert.That((await JobAsync(job.JobId)).Status, Is.EqualTo("Pending"));
+        Assert.That((await JobAsync(job.JobId)).Status, Is.EqualTo(JobStatus.Pending));
 
         // The next attempt is not due yet.
         await ProcessJobAsync(job.JobId);
@@ -53,7 +53,7 @@ public sealed class GenerationApiTests : IntegrationTestBase
         await ProcessJobAsync(job.JobId);
         await ProcessJobAsync(job.JobId);
 
-        Assert.That((await JobAsync(job.JobId)).Status, Is.EqualTo("Completed"));
+        Assert.That((await JobAsync(job.JobId)).Status, Is.EqualTo(JobStatus.Completed));
         Assert.That(await DocumentsAsync(), Has.Length.EqualTo(1));
     }
 
@@ -91,6 +91,6 @@ public sealed class GenerationApiTests : IntegrationTestBase
         await PublishAsync(await ReviewAsync(document), "Review");
         await PreparedDocumentAsync(template: template.TemplateId);
 
-        Assert.That((await JobAsync(first.JobId)).DocumentState, Is.EqualTo("PublishedReview"));
+        Assert.That((await JobAsync(first.JobId)).DocumentState, Is.EqualTo(DocumentVersionState.PublishedReview));
     }
 }

@@ -23,21 +23,21 @@ public sealed class ApiExceptionHandlerTests
     [Test]
     public async Task Each_application_category_maps_to_its_http_status_with_the_existing_code()
     {
-        (BusinessException Exception, int Status)[] items =
+        (VairasBaseException Exception, int Status, string Code)[] items =
         [
-            (new BadRequestException("VALIDATION_FAILED"), 400),
-            (new UnauthorizedException("SESSION_INVALID"), 401),
-            (new ForbiddenException("ACCESS_DENIED"), 403),
-            (new NotFoundException("NOT_FOUND"), 404),
-            (new ConflictException("REVISION_CONFLICT"), 409),
-            (new UnprocessableEntityException("DOCUMENT_RULE"), 422),
-            (new ServiceUnavailableException("DEPENDENCY_UNAVAILABLE"), 503),
+            (new BadRequestException(), 400, "VALIDATION_FAILED"),
+            (new UnauthorizedException(), 401, "AUTHENTICATION_REQUIRED"),
+            (new ForbiddenException(), 403, "ACCESS_DENIED"),
+            (new NotFoundException(), 404, "NOT_FOUND"),
+            (new ConflictException(), 409, "RESOURCE_CONFLICT"),
+            (new UnprocessableEntityException(), 422, "BUSINESS_RULE_REJECTED"),
+            (new ServiceUnavailableException(), 503, "DEPENDENCY_UNAVAILABLE"),
         ];
         foreach (var item in items)
         {
             var (status, body) = await Handle(item.Exception);
             Assert.That(status, Is.EqualTo(item.Status));
-            Assert.That(body, Does.Contain("\"code\":\"" + item.Exception.Code + "\""));
+            Assert.That(body, Does.Contain("\"code\":\"" + item.Code + "\""));
         }
     }
 
@@ -45,9 +45,8 @@ public sealed class ApiExceptionHandlerTests
     public async Task Unexpected_failures_are_a_generic_500_without_internal_details()
     {
         var (status, body) = await Handle(
-            new PersistenceFailureException(
-                "23514",
-                "synthetic_check",
+            new InvalidOperationException(
+                "23514 synthetic_check",
                 new InvalidOperationException("secret-connection-detail")
             )
         );

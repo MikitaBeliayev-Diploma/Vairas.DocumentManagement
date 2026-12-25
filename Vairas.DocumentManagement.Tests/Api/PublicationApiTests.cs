@@ -11,7 +11,7 @@ public sealed class PublicationApiTests : IntegrationTestBase
     public async Task Prepared_document_needs_review_and_ready_publication_is_separate()
     {
         var document = await PreparedDocumentAsync();
-        Assert.That(document.Versions[0].State, Is.EqualTo("Prepared"));
+        Assert.That(document.Versions[0].State, Is.EqualTo(DocumentVersionState.Prepared));
         Assert.That(document.CurrentVersionId, Is.Null);
         await Expect(
             HttpStatusCode.UnprocessableEntity,
@@ -24,7 +24,7 @@ public sealed class PublicationApiTests : IntegrationTestBase
 
         document = await PublishAsync(await ReviewAsync(document));
 
-        Assert.That(document.Versions[0].State, Is.EqualTo("PublishedReady"));
+        Assert.That(document.Versions[0].State, Is.EqualTo(DocumentVersionState.PublishedReady));
         Assert.That(document.CurrentVersionId, Is.EqualTo(document.Versions[0].DocumentVersionId));
         Assert.That(Env.Dependencies.Decisions, Has.Count.EqualTo(1));
         Assert.That(await DocumentsAsync(), Has.Length.EqualTo(1));
@@ -52,7 +52,7 @@ public sealed class PublicationApiTests : IntegrationTestBase
 
         document = await PublishAsync(document, "Review");
 
-        Assert.That(document.Versions[0].State, Is.EqualTo("PublishedReview"));
+        Assert.That(document.Versions[0].State, Is.EqualTo(DocumentVersionState.PublishedReview));
         Assert.That(Env.Dependencies.Decisions, Is.Empty);
     }
 
@@ -69,13 +69,19 @@ public sealed class PublicationApiTests : IntegrationTestBase
 
         Env.Dependencies.LosesNextDecisionAnswer = true;
         Assert.ThrowsAsync<ServiceUnavailableException>(() => ProcessPublicationAsync(operation));
-        Assert.That((await DocumentAsync(document.DocumentId)).Versions[0].State, Is.EqualTo("Indeterminate"));
+        Assert.That(
+            (await DocumentAsync(document.DocumentId)).Versions[0].State,
+            Is.EqualTo(DocumentVersionState.Indeterminate)
+        );
 
         await ProcessPublicationAsync(operation);
         await ProcessPublicationAsync(operation);
 
         Assert.That(Env.Dependencies.Decisions, Has.Count.EqualTo(1));
-        Assert.That((await DocumentAsync(document.DocumentId)).Versions[0].State, Is.EqualTo("PublishedReady"));
+        Assert.That(
+            (await DocumentAsync(document.DocumentId)).Versions[0].State,
+            Is.EqualTo(DocumentVersionState.PublishedReady)
+        );
 
         // A Ready publication always answers 202. The repeated command returns the stored answer of the first
         // request, in which the version is still waiting for the decision.
@@ -88,7 +94,7 @@ public sealed class PublicationApiTests : IntegrationTestBase
         );
         Assert.That(
             JsonSerializer.Deserialize<DocumentResponse>(accepted, Json)!.Versions[0].State,
-            Is.EqualTo("Indeterminate")
+            Is.EqualTo(DocumentVersionState.Indeterminate)
         );
     }
 
@@ -121,7 +127,7 @@ public sealed class PublicationApiTests : IntegrationTestBase
 
         document = await DocumentAsync(document.DocumentId);
         Assert.That(document.CurrentVersionId, Is.Null);
-        Assert.That(document.Versions[0].State, Is.EqualTo("Stale"));
+        Assert.That(document.Versions[0].State, Is.EqualTo(DocumentVersionState.Stale));
 
         await ReconcileAsync();
         Assert.That((await DocumentAsync(document.DocumentId)).Revision, Is.EqualTo(document.Revision));
@@ -170,7 +176,7 @@ public sealed class PublicationApiTests : IntegrationTestBase
             )
         );
         Assert.That(document.CurrentVersionId, Is.Null);
-        Assert.That(document.Versions[0].State, Is.EqualTo("Withdrawn"));
+        Assert.That(document.Versions[0].State, Is.EqualTo(DocumentVersionState.Withdrawn));
         await Expect(
             HttpStatusCode.UnprocessableEntity,
             ChangeVersion(
@@ -188,13 +194,13 @@ public sealed class PublicationApiTests : IntegrationTestBase
         var document = await PreparedDocumentAsync();
         document = await ReviewAsync(document);
         document = await PublishAsync(document);
-        Assert.That(document.Versions[0].State, Is.EqualTo("PublishedReady"));
+        Assert.That(document.Versions[0].State, Is.EqualTo(DocumentVersionState.PublishedReady));
 
         Env.Dependencies.DependencyRevision = 2;
         await ReconcileAsync();
 
         document = await DocumentAsync(document.DocumentId);
-        Assert.That(document.Versions[0].State, Is.EqualTo("Stale"));
+        Assert.That(document.Versions[0].State, Is.EqualTo(DocumentVersionState.Stale));
         Assert.That(document.CurrentVersionId, Is.Null);
     }
 
@@ -225,7 +231,7 @@ public sealed class PublicationApiTests : IntegrationTestBase
             )
         );
         Assert.That(document.Versions, Has.Length.EqualTo(1));
-        Assert.That(document.Versions[0].State, Is.EqualTo("PublishedReview"));
+        Assert.That(document.Versions[0].State, Is.EqualTo(DocumentVersionState.PublishedReview));
 
         var listed = await DocumentsAsync();
         Assert.That(listed, Has.Length.EqualTo(1));
