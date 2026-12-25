@@ -11,5 +11,6 @@ public sealed class DependencyOptions
     public string ChatBaseUrl { get; set; } = "";
     public string ClientId { get; set; } = "document-management";
     public string ClientSecret { get; set; } = "";
-    public string Scope { get; set; } = "identity.validate profiles.status.read profiles.binding.read profiles.documents.read school.documents.read learning.documents.read learning.documents.decide";
+    public string Scope { get; set; } =
+        "identity.validate profiles.status.read profiles.binding.read profiles.documents.read school.documents.read learning.documents.read learning.documents.decide";
 }

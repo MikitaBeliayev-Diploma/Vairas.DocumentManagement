@@ -14,7 +14,7 @@
     "/api/v1/schools/{schoolId}/document-templates": {
       "get": {
         "tags": [
-          "Documents"
+          "DocumentTemplates"
         ],
         "summary": "List school-owned templates and their retained versions.",
         "operationId": "listDocumentTemplates",
@@ -308,7 +308,7 @@
       },
       "post": {
         "tags": [
-          "Documents"
+          "DocumentTemplates"
         ],
         "summary": "Create a typed template root without an active version.",
         "operationId": "createDocumentTemplate",
@@ -624,7 +624,7 @@
     "/api/v1/schools/{schoolId}/document-templates/{templateId}": {
       "get": {
         "tags": [
-          "Documents"
+          "DocumentTemplates"
         ],
         "summary": "Read one school-owned template.",
         "operationId": "getDocumentTemplate",
@@ -918,7 +918,7 @@
       },
       "put": {
         "tags": [
-          "Documents"
+          "DocumentTemplates"
         ],
         "summary": "Rename a template under exact parent revision.",
         "operationId": "renameDocumentTemplate",
@@ -1243,7 +1243,7 @@
     "/api/v1/schools/{schoolId}/document-templates/{templateId}/versions": {
       "post": {
         "tags": [
-          "Documents"
+          "DocumentTemplates"
         ],
         "summary": "Add an immutable Draft version from a Clean uploaded DOCX.",
         "operationId": "addDocumentTemplateVersion",
@@ -1568,7 +1568,7 @@
     "/api/v1/schools/{schoolId}/document-templates/{templateId}/versions/{versionId}/activate": {
       "post": {
         "tags": [
-          "Documents"
+          "DocumentTemplates"
         ],
         "summary": "Activate an own Draft and archive the previous active template version atomically.",
         "operationId": "activateDocumentTemplateVersion",
@@ -1902,7 +1902,7 @@
     "/api/v1/schools/{schoolId}/document-templates/{templateId}/versions/{versionId}/archive": {
       "post": {
         "tags": [
-          "Documents"
+          "DocumentTemplates"
         ],
         "summary": "Archive a Draft or Active version without editing its bytes.",
         "operationId": "archiveDocumentTemplateVersion",
@@ -2236,7 +2236,7 @@
     "/api/v1/schools/{schoolId}/document-files": {
       "post": {
         "tags": [
-          "Documents"
+          "DocumentFiles"
         ],
         "summary": "Upload a DOCX Template or PDF SignedCopy; Pending scans cannot be referenced.",
         "operationId": "uploadDocumentFile",
@@ -2580,7 +2580,7 @@
     "/api/v1/schools/{schoolId}/document-files/{fileId}": {
       "get": {
         "tags": [
-          "Documents"
+          "DocumentFiles"
         ],
         "summary": "Read an uploaded file's scan receipt without exposing Blob keys.",
         "operationId": "getDocumentFileStatus",
@@ -2876,7 +2876,7 @@
     "/api/v1/schools/{schoolId}/contracts": {
       "post": {
         "tags": [
-          "Documents"
+          "DocumentGeneration"
         ],
         "summary": "Generate an immutable contract asynchronously from current authorized owner projections.",
         "operationId": "generateTrainingContract",
@@ -3192,7 +3192,7 @@
     "/api/v1/enrollments/{enrollmentId}/journals": {
       "post": {
         "tags": [
-          "Documents"
+          "DocumentGeneration"
         ],
         "summary": "Generate a PracticalJournal Prepared version from exact Learning evidence.",
         "operationId": "generatePracticalJournal",
@@ -3517,7 +3517,7 @@
     "/api/v1/enrollments/{enrollmentId}/completion-reports": {
       "post": {
         "tags": [
-          "Documents"
+          "DocumentGeneration"
         ],
         "summary": "Prepare an internal CompletionReport for explicit human review and publication.",
         "operationId": "generateCompletionReport",
@@ -3842,7 +3842,7 @@
     "/api/v1/document-jobs/{jobId}": {
       "get": {
         "tags": [
-          "Documents"
+          "DocumentGeneration"
         ],
         "summary": "Read durable generation progress separately from document readiness.",
         "operationId": "getDocumentJob",
@@ -4138,7 +4138,7 @@
     "/api/v1/enrollments/{enrollmentId}/contracts": {
       "get": {
         "tags": [
-          "Documents"
+          "TrainingContracts"
         ],
         "summary": "Read a contract and retained signed-copy metadata.",
         "operationId": "listEnrollmentContracts",
@@ -4443,7 +4443,7 @@
     "/api/v1/schools/{schoolId}/contracts/{contractId}": {
       "get": {
         "tags": [
-          "Documents"
+          "TrainingContracts"
         ],
         "summary": "Read a contract and retained signed-copy metadata.",
         "operationId": "getTrainingContract",
@@ -4739,7 +4739,7 @@
     "/api/v1/schools/{schoolId}/contracts/{contractId}/signed-copies": {
       "post": {
         "tags": [
-          "Documents"
+          "TrainingContracts"
         ],
         "summary": "Register a Clean external signed PDF, retaining all previous copies.",
         "operationId": "attachContractSignedCopy",
@@ -5064,7 +5064,7 @@
     "/api/v1/schools/{schoolId}/contracts/{contractId}/cancel": {
       "post": {
         "tags": [
-          "Documents"
+          "TrainingContracts"
         ],
         "summary": "Cancel a contract with immutable audit and preserved files.",
         "operationId": "cancelTrainingContract",
@@ -5386,10 +5386,315 @@
         ]
       }
     },
+    "/api/v1/schools/{schoolId}/contracts/{contractId}/history": {
+      "get": {
+        "tags": [
+          "TrainingContracts"
+        ],
+        "summary": "Read scoped contract lifecycle history.",
+        "operationId": "getTrainingContractHistory",
+        "parameters": [
+          {
+            "name": "schoolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "contractId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "title",
+                    "status",
+                    "code",
+                    "correlationId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "correlationId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "title",
+                    "status",
+                    "code",
+                    "correlationId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "correlationId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "title",
+                    "status",
+                    "code",
+                    "correlationId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "correlationId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource missing or concealed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "title",
+                    "status",
+                    "code",
+                    "correlationId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "correlationId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision or idempotency conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "title",
+                    "status",
+                    "code",
+                    "correlationId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "correlationId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Business rule rejected",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "title",
+                    "status",
+                    "code",
+                    "correlationId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "correlationId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "title",
+                    "status",
+                    "code",
+                    "correlationId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "correlationId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable; retry the same operation",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "title",
+                    "status",
+                    "code",
+                    "correlationId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "correlationId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/enrollments/{enrollmentId}/documents": {
       "get": {
         "tags": [
-          "Documents"
+          "TrainingDocuments"
         ],
         "summary": "List documents within one currently authorized enrollment.",
         "operationId": "listEnrollmentDocuments",
@@ -5694,7 +5999,7 @@
     "/api/v1/documents/{documentId}": {
       "get": {
         "tags": [
-          "Documents"
+          "TrainingDocuments"
         ],
         "summary": "Read visible document versions and the explicit current selection.",
         "operationId": "getTrainingDocument",
@@ -5990,7 +6295,7 @@
     "/api/v1/documents/{documentId}/versions/{versionId}/review": {
       "post": {
         "tags": [
-          "Documents"
+          "TrainingDocuments"
         ],
         "summary": "Record administrator review of a Prepared version.",
         "operationId": "reviewTrainingDocument",
@@ -6324,7 +6629,7 @@
     "/api/v1/documents/{documentId}/versions/{versionId}/publish": {
       "post": {
         "tags": [
-          "Documents"
+          "TrainingDocuments"
         ],
         "summary": "Publish as explicit Review-only or request a durable Learning Ready decision.",
         "operationId": "publishTrainingDocument",
@@ -6658,7 +6963,7 @@
     "/api/v1/documents/{documentId}/versions/{versionId}/withdraw": {
       "post": {
         "tags": [
-          "Documents"
+          "TrainingDocuments"
         ],
         "summary": "Withdraw a version without deleting historical bytes.",
         "operationId": "withdrawTrainingDocument",
@@ -6992,7 +7297,7 @@
     "/api/v1/documents/{documentId}/versions/{versionId}/select": {
       "post": {
         "tags": [
-          "Documents"
+          "TrainingDocuments"
         ],
         "summary": "Select an eligible existing publication after current owner checks.",
         "operationId": "selectTrainingDocument",
@@ -7326,7 +7631,7 @@
     "/api/v1/documents/{documentId}/versions/{versionId}/clear": {
       "post": {
         "tags": [
-          "Documents"
+          "TrainingDocuments"
         ],
         "summary": "Clear an explicit current selection without choosing an older fallback.",
         "operationId": "clearTrainingDocument",
@@ -7660,7 +7965,7 @@
     "/api/v1/documents/{documentId}/history": {
       "get": {
         "tags": [
-          "Documents"
+          "TrainingDocuments"
         ],
         "summary": "Read scoped document lifecycle history.",
         "operationId": "getTrainingDocumentHistory",
@@ -7962,315 +8267,10 @@
         ]
       }
     },
-    "/api/v1/schools/{schoolId}/contracts/{contractId}/history": {
-      "get": {
-        "tags": [
-          "Documents"
-        ],
-        "summary": "Read scoped contract lifecycle history.",
-        "operationId": "getTrainingContractHistory",
-        "parameters": [
-          {
-            "name": "schoolId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "contractId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/HistoryResponse"
-                  }
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/HistoryResponse"
-                  }
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/HistoryResponse"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "required": [
-                    "title",
-                    "status",
-                    "code",
-                    "correlationId"
-                  ],
-                  "type": "object",
-                  "properties": {
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "integer"
-                    },
-                    "code": {
-                      "type": "string"
-                    },
-                    "correlationId": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "required": [
-                    "title",
-                    "status",
-                    "code",
-                    "correlationId"
-                  ],
-                  "type": "object",
-                  "properties": {
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "integer"
-                    },
-                    "code": {
-                      "type": "string"
-                    },
-                    "correlationId": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Access denied",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "required": [
-                    "title",
-                    "status",
-                    "code",
-                    "correlationId"
-                  ],
-                  "type": "object",
-                  "properties": {
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "integer"
-                    },
-                    "code": {
-                      "type": "string"
-                    },
-                    "correlationId": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource missing or concealed",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "required": [
-                    "title",
-                    "status",
-                    "code",
-                    "correlationId"
-                  ],
-                  "type": "object",
-                  "properties": {
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "integer"
-                    },
-                    "code": {
-                      "type": "string"
-                    },
-                    "correlationId": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Revision or idempotency conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "required": [
-                    "title",
-                    "status",
-                    "code",
-                    "correlationId"
-                  ],
-                  "type": "object",
-                  "properties": {
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "integer"
-                    },
-                    "code": {
-                      "type": "string"
-                    },
-                    "correlationId": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Business rule rejected",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "required": [
-                    "title",
-                    "status",
-                    "code",
-                    "correlationId"
-                  ],
-                  "type": "object",
-                  "properties": {
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "integer"
-                    },
-                    "code": {
-                      "type": "string"
-                    },
-                    "correlationId": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limit exceeded",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "required": [
-                    "title",
-                    "status",
-                    "code",
-                    "correlationId"
-                  ],
-                  "type": "object",
-                  "properties": {
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "integer"
-                    },
-                    "code": {
-                      "type": "string"
-                    },
-                    "correlationId": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Dependency unavailable; retry the same operation",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "required": [
-                    "title",
-                    "status",
-                    "code",
-                    "correlationId"
-                  ],
-                  "type": "object",
-                  "properties": {
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "integer"
-                    },
-                    "code": {
-                      "type": "string"
-                    },
-                    "correlationId": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": [ ]
-          }
-        ]
-      }
-    },
     "/api/v1/documents/{documentId}/download": {
       "get": {
         "tags": [
-          "Documents"
+          "DocumentDownloads"
         ],
         "summary": "Issue a 60-second authenticated service URL for current or explicitly historical bytes.",
         "operationId": "getDocumentDownload",
@@ -8589,7 +8589,7 @@
     "/api/v1/document-downloads/{grantId}": {
       "get": {
         "tags": [
-          "Documents"
+          "DocumentDownloads"
         ],
         "summary": "Reauthorize and verify current evidence before delivering private file bytes.",
         "operationId": "downloadDocumentContent",
@@ -8922,7 +8922,8 @@
           "basis": {
             "type": "string"
           }
-        }
+        },
+        "description": "Attach an already scanned PDF and declare its external signing basis."
       },
       "ContractResponse": {
         "required": [
@@ -8954,7 +8955,7 @@
             "format": "uuid"
           },
           "status": {
-            "type": "string"
+            "$ref": "#/components/schemas/ContractStatus"
           },
           "revision": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -8977,7 +8978,15 @@
               "$ref": "#/components/schemas/SignedCopyResponse"
             }
           }
-        }
+        },
+        "description": "Retained immutable contract and current copy metadata."
+      },
+      "ContractStatus": {
+        "enum": [
+          "Generated",
+          "Signed",
+          "Cancelled"
+        ]
       },
       "CreateTemplateRequest": {
         "required": [
@@ -8992,7 +9001,8 @@
           "name": {
             "type": "string"
           }
-        }
+        },
+        "description": "Create a school-owned typed template."
       },
       "DocumentDownloadResponse": {
         "required": [
@@ -9013,7 +9023,8 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "description": "Opaque authenticated service URL; private Blob URLs are never exposed."
       },
       "DocumentJobResponse": {
         "required": [
@@ -9033,7 +9044,7 @@
             "format": "uuid"
           },
           "status": {
-            "type": "string"
+            "$ref": "#/components/schemas/JobStatus"
           },
           "documentId": {
             "type": [
@@ -9055,9 +9066,13 @@
             "type": "string"
           },
           "documentState": {
-            "type": [
-              "null",
-              "string"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentVersionState"
+              }
             ]
           },
           "errorCode": {
@@ -9066,7 +9081,15 @@
               "string"
             ]
           }
-        }
+        },
+        "description": "Generation progress independent of document lifecycle and readiness."
+      },
+      "DocumentKind": {
+        "enum": [
+          "TrainingContract",
+          "PracticalJournal",
+          "CompletionReport"
+        ]
       },
       "DocumentResponse": {
         "required": [
@@ -9088,7 +9111,7 @@
             "format": "uuid"
           },
           "kind": {
-            "type": "string"
+            "$ref": "#/components/schemas/DocumentKind"
           },
           "revision": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -9111,7 +9134,8 @@
               "$ref": "#/components/schemas/DocumentVersionResponse"
             }
           }
-        }
+        },
+        "description": "Document root with immutable version metadata and an explicit selected publication."
       },
       "DocumentVersionResponse": {
         "required": [
@@ -9140,7 +9164,7 @@
             "format": "int32"
           },
           "state": {
-            "type": "string"
+            "$ref": "#/components/schemas/DocumentVersionState"
           },
           "revision": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -9163,7 +9187,7 @@
             "format": "int64"
           },
           "evidenceStatus": {
-            "type": "string"
+            "$ref": "#/components/schemas/EvidenceStatus"
           },
           "templateVersionId": {
             "type": "string",
@@ -9172,7 +9196,24 @@
           "reviewed": {
             "type": "boolean"
           }
-        }
+        },
+        "description": "Exact published or prepared artifact provenance."
+      },
+      "DocumentVersionState": {
+        "enum": [
+          "Prepared",
+          "Indeterminate",
+          "PublishedReady",
+          "PublishedReview",
+          "Stale",
+          "Withdrawn"
+        ]
+      },
+      "EvidenceStatus": {
+        "enum": [
+          "Ready",
+          "Incomplete"
+        ]
       },
       "FileResponse": {
         "required": [
@@ -9188,7 +9229,7 @@
             "format": "uuid"
           },
           "scanStatus": {
-            "type": "string"
+            "$ref": "#/components/schemas/ScanStatus"
           },
           "sha256": {
             "type": "string"
@@ -9201,7 +9242,8 @@
             ],
             "format": "int64"
           }
-        }
+        },
+        "description": "Clean or pending uploaded file receipt."
       },
       "GenerateContractRequest": {
         "required": [
@@ -9225,7 +9267,8 @@
             ],
             "format": "uuid"
           }
-        }
+        },
+        "description": "Asynchronous contract generation using the template's exact active version."
       },
       "GenerateTrainingDocumentRequest": {
         "required": [
@@ -9243,7 +9286,8 @@
             ],
             "format": "uuid"
           }
-        }
+        },
+        "description": "Asynchronous document generation from an exact owner snapshot; template is explicit when the catalogue is ambiguous."
       },
       "HistoryResponse": {
         "required": [
@@ -9293,7 +9337,16 @@
           "reason": {
             "type": "string"
           }
-        }
+        },
+        "description": "Safe lifecycle history, excluding source basis and private storage keys."
+      },
+      "JobStatus": {
+        "enum": [
+          "Pending",
+          "Generating",
+          "Completed",
+          "Failed"
+        ]
       },
       "PublishRequest": {
         "required": [
@@ -9326,7 +9379,8 @@
           "reason": {
             "type": "string"
           }
-        }
+        },
+        "description": "Publish as Ready or explicitly Review-only after recorded review."
       },
       "RenameTemplateRequest": {
         "required": [
@@ -9346,7 +9400,8 @@
             ],
             "format": "int64"
           }
-        }
+        },
+        "description": "Rename while comparing the current root revision."
       },
       "RevisionRequest": {
         "required": [
@@ -9366,7 +9421,15 @@
           "reason": {
             "type": "string"
           }
-        }
+        },
+        "description": "Exact expected root revision and auditable reason."
+      },
+      "ScanStatus": {
+        "enum": [
+          "Pending",
+          "Clean",
+          "Rejected"
+        ]
       },
       "SignedCopyResponse": {
         "required": [
@@ -9410,7 +9473,8 @@
           "basis": {
             "type": "string"
           }
-        }
+        },
+        "description": "Externally signed copy registration; no cryptographic signature assurance."
       },
       "TemplateResponse": {
         "required": [
@@ -9433,7 +9497,7 @@
             "format": "uuid"
           },
           "kind": {
-            "type": "string"
+            "$ref": "#/components/schemas/DocumentKind"
           },
           "name": {
             "type": "string"
@@ -9459,7 +9523,8 @@
               "$ref": "#/components/schemas/TemplateVersionResponse"
             }
           }
-        }
+        },
+        "description": "Template catalogue item with immutable child metadata."
       },
       "TemplateVersionResponse": {
         "required": [
@@ -9483,13 +9548,21 @@
             "format": "int32"
           },
           "status": {
-            "type": "string"
+            "$ref": "#/components/schemas/TemplateVersionStatus"
           },
           "fileId": {
             "type": "string",
             "format": "uuid"
           }
-        }
+        },
+        "description": "One immutable template file and its lifecycle."
+      },
+      "TemplateVersionStatus": {
+        "enum": [
+          "Draft",
+          "Active",
+          "Archived"
+        ]
       },
       "VersionCommandRequest": {
         "required": [
@@ -9518,7 +9591,8 @@
           "reason": {
             "type": "string"
           }
-        }
+        },
+        "description": "Review/publication command compares parent and child independently."
       }
     },
     "securitySchemes": {
@@ -9531,7 +9605,22 @@
   },
   "tags": [
     {
-      "name": "Documents"
+      "name": "DocumentTemplates"
+    },
+    {
+      "name": "DocumentFiles"
+    },
+    {
+      "name": "DocumentGeneration"
+    },
+    {
+      "name": "TrainingContracts"
+    },
+    {
+      "name": "TrainingDocuments"
+    },
+    {
+      "name": "DocumentDownloads"
     }
   ]
 }

@@ -1,0 +1,15 @@
+global using System.Buffers.Binary;
+global using System.Data;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Design;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+global using Microsoft.EntityFrameworkCore.Storage;
+global using Microsoft.Extensions.DependencyInjection;
+global using Npgsql;
+global using Npgsql.NameTranslation;
+global using Vairas.DocumentManagement.Business.Interfaces;
+global using Vairas.DocumentManagement.Business.Models;
+global using Vairas.DocumentManagement.Domain.Entities;
+global using Vairas.DocumentManagement.Domain.Metadata;
+global using Vairas.DocumentManagement.Persistence.DataAccess;
+global using Vairas.DocumentManagement.Persistence.Repositories;
