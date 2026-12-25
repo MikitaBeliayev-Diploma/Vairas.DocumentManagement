@@ -84,4 +84,4 @@ dotnet test Vairas.DocumentManagement.slnx                  # unit + integration
 dotnet test Vairas.DocumentManagement.slnx --collect:"XPlat Code Coverage" --settings coverage.runsettings --results-directory TestResults   # measure coverage
 ```
 
-**Coverage report** (snapshot of 2026-11-25, taken before the layers were restructured; file names in it are the old ones): [docs/coverage/README.md](docs/coverage/README.md) (summary, per-assembly table, least covered files); machine-readable `docs/coverage/coverage-summary.json` and `docs/coverage/index.html` (per-file table). The raw cobertura XML of a local run is written to `TestResults/`.
+**Coverage report** (snapshot of 2026-12-25, 88.22 % of lines): [docs/coverage/README.md](docs/coverage/README.md) (summary, per-assembly table, least covered files); machine-readable `docs/coverage/coverage-summary.json` and `docs/coverage/index.html` (per-file table). The raw cobertura XML of a local run is written to `TestResults/`.

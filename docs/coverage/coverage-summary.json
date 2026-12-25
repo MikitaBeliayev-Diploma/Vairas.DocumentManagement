@@ -1,55 +1,71 @@
 {
   "service": "Vairas.DocumentManagement",
-  "generated": "2026-11-25",
+  "generated": "2026-12-25",
   "tool": "coverlet (XPlat Code Coverage) via Backend/local/coverage.py",
   "filter": "TestCategory!=Broker (broker tests need the Service Bus emulator and run in local/test_all.py)",
   "threshold": 70,
   "thresholdMet": true,
   "total": {
-    "lines": 1511,
-    "covered": 1252,
-    "branches": 1438,
-    "branchesCovered": 949,
-    "linePercent": 82.86,
-    "branchPercent": 65.99
+    "lines": 5528,
+    "covered": 4877,
+    "branches": 1396,
+    "branchesCovered": 1080,
+    "linePercent": 88.22,
+    "branchPercent": 77.36
   },
   "assemblies": {
     "Vairas.DocumentManagement": {
-      "lines": 760,
-      "covered": 525,
-      "branches": 654,
-      "branchesCovered": 344,
-      "linePercent": 69.08,
-      "branchPercent": 52.6
+      "lines": 2467,
+      "covered": 1865,
+      "branches": 662,
+      "branchesCovered": 396,
+      "linePercent": 75.6,
+      "branchPercent": 59.82
     },
     "Vairas.DocumentManagement.Business": {
-      "lines": 639,
-      "covered": 626,
-      "branches": 664,
-      "branchesCovered": 496,
-      "linePercent": 97.97,
-      "branchPercent": 74.7
+      "lines": 2457,
+      "covered": 2431,
+      "branches": 654,
+      "branchesCovered": 611,
+      "linePercent": 98.94,
+      "branchPercent": 93.43
     },
     "Vairas.DocumentManagement.Domain": {
-      "lines": 15,
-      "covered": 15,
-      "branches": 46,
-      "branchesCovered": 43,
+      "lines": 197,
+      "covered": 197,
+      "branches": 62,
+      "branchesCovered": 57,
       "linePercent": 100.0,
-      "branchPercent": 93.48
+      "branchPercent": 91.94
     },
-    "Vairas.DocumentManagement.Persistance": {
-      "lines": 97,
-      "covered": 86,
-      "branches": 74,
-      "branchesCovered": 66,
-      "linePercent": 88.66,
-      "branchPercent": 89.19
+    "Vairas.DocumentManagement.Persistence": {
+      "lines": 407,
+      "covered": 384,
+      "branches": 18,
+      "branchesCovered": 16,
+      "linePercent": 94.35,
+      "branchPercent": 88.89
     }
   },
   "files": {
+    "Configuration/Options/OriginValidation.cs": {
+      "lines": 5,
+      "covered": 0,
+      "branches": 4,
+      "branchesCovered": 0,
+      "linePercent": 0.0,
+      "branchPercent": 0.0
+    },
+    "Rendering/PdfConverter.cs": {
+      "lines": 83,
+      "covered": 0,
+      "branches": 18,
+      "branchesCovered": 0,
+      "linePercent": 0.0,
+      "branchPercent": 0.0
+    },
     "Startup/DatabaseCommands.cs": {
-      "lines": 7,
+      "lines": 20,
       "covered": 0,
       "branches": 12,
       "branchesCovered": 0,
@@ -57,246 +73,430 @@
       "branchPercent": 0.0
     },
     "Startup/DemoFiles.cs": {
-      "lines": 18,
+      "lines": 79,
       "covered": 0,
-      "branches": 12,
+      "branches": 10,
       "branchesCovered": 0,
       "linePercent": 0.0,
       "branchPercent": 0.0
     },
     "Startup/DemoSeed.cs": {
-      "lines": 16,
+      "lines": 90,
       "covered": 0,
       "branches": 10,
       "branchesCovered": 0,
       "linePercent": 0.0,
       "branchPercent": 0.0
     },
-    "Integrations/DependencyCorrelationHandler.cs": {
-      "lines": 7,
+    "Vairas.DocumentManagement.Persistence/DataAccess/DocumentDbContextFactory.cs": {
+      "lines": 10,
       "covered": 0,
       "branches": 2,
       "branchesCovered": 0,
       "linePercent": 0.0,
       "branchPercent": 0.0
     },
-    "Integrations/DependencyTransport.cs": {
-      "lines": 21,
-      "covered": 0,
-      "branches": 20,
-      "branchesCovered": 0,
-      "linePercent": 0.0,
-      "branchPercent": 0.0
-    },
-    "Integrations/DocumentOwners.cs": {
-      "lines": 28,
-      "covered": 0,
-      "branches": 36,
-      "branchesCovered": 0,
-      "linePercent": 0.0,
-      "branchPercent": 0.0
-    },
-    "Integrations/WorkloadTokens.cs": {
-      "lines": 24,
-      "covered": 0,
-      "branches": 18,
-      "branchesCovered": 0,
-      "linePercent": 0.0,
-      "branchPercent": 0.0
-    },
-    "Vairas.DocumentManagement.Persistance/DocumentDesignFactory.cs": {
-      "lines": 2,
-      "covered": 0,
-      "branches": 2,
-      "branchesCovered": 0,
-      "linePercent": 0.0,
-      "branchPercent": 0.0
-    },
-    "Integrations/DocumentWorker.cs": {
-      "lines": 18,
-      "covered": 5,
+    "Workers/DocumentWorker.cs": {
+      "lines": 61,
+      "covered": 6,
       "branches": 12,
       "branchesCovered": 1,
-      "linePercent": 27.78,
+      "linePercent": 9.84,
       "branchPercent": 8.33
     },
-    "Integrations/DocumentInboxWorker.cs": {
-      "lines": 53,
-      "covered": 23,
-      "branches": 62,
-      "branchesCovered": 30,
-      "linePercent": 43.4,
-      "branchPercent": 48.39
+    "Configuration/Options/DependencyOptionsValidator.cs": {
+      "lines": 20,
+      "covered": 5,
+      "branches": 6,
+      "branchesCovered": 1,
+      "linePercent": 25.0,
+      "branchPercent": 16.67
     },
-    "Vairas.DocumentManagement.Business/DocumentErrors.cs": {
-      "lines": 13,
-      "covered": 6,
-      "branches": 14,
-      "branchesCovered": 0,
-      "linePercent": 46.15,
-      "branchPercent": 0.0
-    },
-    "Security/EntryHandler.cs": {
-      "lines": 19,
-      "covered": 9,
-      "branches": 22,
+    "Security/Authorization/DocumentEntryAuthorizationHandler.cs": {
+      "lines": 31,
+      "covered": 11,
+      "branches": 20,
       "branchesCovered": 4,
-      "linePercent": 47.37,
-      "branchPercent": 18.18
-    },
-    "Controllers/DocumentsController.cs": {
-      "lines": 39,
-      "covered": 26,
-      "branches": 22,
-      "branchesCovered": 20,
-      "linePercent": 66.67,
-      "branchPercent": 90.91
+      "linePercent": 35.48,
+      "branchPercent": 20.0
     },
     "Startup/StartupCommands.cs": {
-      "lines": 16,
-      "covered": 11,
-      "branches": 14,
-      "branchesCovered": 6,
-      "linePercent": 68.75,
-      "branchPercent": 42.86
+      "lines": 32,
+      "covered": 14,
+      "branches": 12,
+      "branchesCovered": 5,
+      "linePercent": 43.75,
+      "branchPercent": 41.67
     },
-    "Vairas.DocumentManagement.Persistance/DeliveryCatalogue.cs": {
-      "lines": 11,
-      "covered": 8,
+    "Workers/DocumentInboxWorker.cs": {
+      "lines": 162,
+      "covered": 75,
+      "branches": 60,
+      "branchesCovered": 28,
+      "linePercent": 46.3,
+      "branchPercent": 46.67
+    },
+    "Configuration/Options/JwtOptionsValidator.cs": {
+      "lines": 8,
+      "covered": 5,
+      "branches": 6,
+      "branchesCovered": 1,
+      "linePercent": 62.5,
+      "branchPercent": 16.67
+    },
+    "Vairas.DocumentManagement.Persistence/Repositories/WorkQueueRepository.cs": {
+      "lines": 24,
+      "covered": 15,
       "branches": 8,
       "branchesCovered": 8,
-      "linePercent": 72.73,
+      "linePercent": 62.5,
       "branchPercent": 100.0
     },
-    "Configuration/Options/DatabaseOptionsValidator.cs": {
-      "lines": 9,
-      "covered": 7,
-      "branches": 8,
-      "branchesCovered": 5,
-      "linePercent": 77.78,
-      "branchPercent": 62.5
-    },
-    "Configuration/Options/DependencyOptionsValidator.cs": {
-      "lines": 9,
-      "covered": 7,
-      "branches": 6,
-      "branchesCovered": 4,
-      "linePercent": 77.78,
-      "branchPercent": 66.67
-    },
-    "Integrations/DocxRenderer.cs": {
-      "lines": 113,
-      "covered": 91,
-      "branches": 176,
-      "branchesCovered": 109,
-      "linePercent": 80.53,
-      "branchPercent": 61.93
-    },
-    "Configuration/ConfigureRateLimiting.cs": {
-      "lines": 17,
-      "covered": 14,
-      "branches": 10,
-      "branchesCovered": 9,
-      "linePercent": 82.35,
-      "branchPercent": 90.0
-    },
-    "Vairas.DocumentManagement.Persistance/DatabaseExceptionTranslator.cs": {
-      "lines": 34,
-      "covered": 29,
-      "branches": 42,
-      "branchesCovered": 38,
-      "linePercent": 85.29,
-      "branchPercent": 90.48
-    },
-    "HealthChecks/DatabaseReadiness.cs": {
-      "lines": 16,
-      "covered": 14,
-      "branches": 8,
-      "branchesCovered": 6,
-      "linePercent": 87.5,
-      "branchPercent": 75.0
-    },
-    "Configuration/ConfigureAuthentication.cs": {
-      "lines": 56,
-      "covered": 49,
-      "branches": 8,
-      "branchesCovered": 5,
-      "linePercent": 87.5,
-      "branchPercent": 62.5
-    },
-    "Configuration/ConfigureTelemetry.cs": {
-      "lines": 9,
-      "covered": 8,
-      "branches": 2,
-      "branchesCovered": 1,
-      "linePercent": 88.89,
-      "branchPercent": 50.0
-    },
-    "Integrations/ClamScanner.cs": {
-      "lines": 20,
-      "covered": 18,
-      "branches": 14,
-      "branchesCovered": 12,
-      "linePercent": 90.0,
-      "branchPercent": 85.71
-    },
-    "Configuration/ConfigureHttpClients.cs": {
-      "lines": 10,
+    "Rendering/DocxRenderer.cs": {
+      "lines": 14,
       "covered": 9,
       "branches": 0,
       "branchesCovered": 0,
-      "linePercent": 90.0,
+      "linePercent": 64.29,
       "branchPercent": 100.0
     },
-    "Vairas.DocumentManagement.Persistance/DocumentStore.cs": {
-      "lines": 19,
-      "covered": 18,
+    "Rendering/DocxTemplateValidator.cs": {
+      "lines": 103,
+      "covered": 77,
+      "branches": 68,
+      "branchesCovered": 39,
+      "linePercent": 74.76,
+      "branchPercent": 57.35
+    },
+    "Configuration/RateLimitingConfiguration.cs": {
+      "lines": 32,
+      "covered": 24,
+      "branches": 10,
+      "branchesCovered": 9,
+      "linePercent": 75.0,
+      "branchPercent": 90.0
+    },
+    "Integrations/ActorAdmissionClient.cs": {
+      "lines": 18,
+      "covered": 14,
       "branches": 8,
-      "branchesCovered": 6,
-      "linePercent": 94.74,
-      "branchPercent": 75.0
+      "branchesCovered": 4,
+      "linePercent": 77.78,
+      "branchPercent": 50.0
+    },
+    "Security/Actors/DocumentActorFactory.cs": {
+      "lines": 31,
+      "covered": 25,
+      "branches": 14,
+      "branchesCovered": 7,
+      "linePercent": 80.65,
+      "branchPercent": 50.0
+    },
+    "Configuration/AuthenticationConfiguration.cs": {
+      "lines": 81,
+      "covered": 66,
+      "branches": 8,
+      "branchesCovered": 5,
+      "linePercent": 81.48,
+      "branchPercent": 62.5
     },
     "Middleware/ApiExceptionHandler.cs": {
-      "lines": 28,
-      "covered": 27,
+      "lines": 29,
+      "covered": 24,
+      "branches": 10,
+      "branchesCovered": 9,
+      "linePercent": 82.76,
+      "branchPercent": 90.0
+    },
+    "Integrations/WorkloadTokenProvider.cs": {
+      "lines": 53,
+      "covered": 44,
+      "branches": 18,
+      "branchesCovered": 13,
+      "linePercent": 83.02,
+      "branchPercent": 72.22
+    },
+    "Configuration/TelemetryConfiguration.cs": {
+      "lines": 18,
+      "covered": 15,
+      "branches": 2,
+      "branchesCovered": 1,
+      "linePercent": 83.33,
+      "branchPercent": 50.0
+    },
+    "Integrations/AuthSessionClient.cs": {
+      "lines": 13,
+      "covered": 11,
+      "branches": 6,
+      "branchesCovered": 3,
+      "linePercent": 84.62,
+      "branchPercent": 50.0
+    },
+    "Integrations/UserProfileClient.cs": {
+      "lines": 39,
+      "covered": 33,
+      "branches": 20,
+      "branchesCovered": 10,
+      "linePercent": 84.62,
+      "branchPercent": 50.0
+    },
+    "Integrations/ClamAvFileScanner.cs": {
+      "lines": 46,
+      "covered": 39,
+      "branches": 14,
+      "branchesCovered": 11,
+      "linePercent": 84.78,
+      "branchPercent": 78.57
+    },
+    "Integrations/DependencyClient.cs": {
+      "lines": 44,
+      "covered": 38,
+      "branches": 18,
+      "branchesCovered": 14,
+      "linePercent": 86.36,
+      "branchPercent": 77.78
+    },
+    "Vairas.DocumentManagement.Persistence/UnitOfWork.cs": {
+      "lines": 30,
+      "covered": 26,
+      "branches": 6,
+      "branchesCovered": 6,
+      "linePercent": 86.67,
+      "branchPercent": 100.0
+    },
+    "Integrations/BlobFileStorage.cs": {
+      "lines": 43,
+      "covered": 39,
+      "branches": 18,
+      "branchesCovered": 11,
+      "linePercent": 90.7,
+      "branchPercent": 61.11
+    },
+    "Configuration/StorageConfiguration.cs": {
+      "lines": 11,
+      "covered": 10,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 90.91,
+      "branchPercent": 100.0
+    },
+    "Program.cs": {
+      "lines": 46,
+      "covered": 42,
+      "branches": 12,
+      "branchesCovered": 8,
+      "linePercent": 91.3,
+      "branchPercent": 66.67
+    },
+    "Utils/ExceptionExtensions.cs": {
+      "lines": 26,
+      "covered": 24,
       "branches": 28,
-      "branchesCovered": 27,
-      "linePercent": 96.43,
-      "branchPercent": 96.43
+      "branchesCovered": 26,
+      "linePercent": 92.31,
+      "branchPercent": 92.86
     },
-    "Vairas.DocumentManagement.Business/DocumentService.cs": {
-      "lines": 105,
-      "covered": 103,
-      "branches": 108,
-      "branchesCovered": 97,
-      "linePercent": 98.1,
-      "branchPercent": 89.81
+    "Rendering/DocxTemplateFiller.cs": {
+      "lines": 123,
+      "covered": 117,
+      "branches": 86,
+      "branchesCovered": 71,
+      "linePercent": 95.12,
+      "branchPercent": 82.56
     },
-    "Vairas.DocumentManagement.Business/DocumentService.Generation.cs": {
-      "lines": 138,
-      "covered": 136,
-      "branches": 140,
-      "branchesCovered": 104,
-      "linePercent": 98.55,
-      "branchPercent": 74.29
+    "Controllers/DocumentFiles/DocumentFilesController.cs": {
+      "lines": 43,
+      "covered": 41,
+      "branches": 10,
+      "branchesCovered": 9,
+      "linePercent": 95.35,
+      "branchPercent": 90.0
     },
-    "Vairas.DocumentManagement.Business/DocumentService.Downloads.cs": {
-      "lines": 87,
-      "covered": 86,
-      "branches": 140,
-      "branchesCovered": 101,
-      "linePercent": 98.85,
-      "branchPercent": 72.14
+    "Integrations/LearningEvidenceClient.cs": {
+      "lines": 48,
+      "covered": 46,
+      "branches": 8,
+      "branchesCovered": 4,
+      "linePercent": 95.83,
+      "branchPercent": 50.0
     },
-    "Vairas.DocumentManagement.Business/DocumentService.Publication.cs": {
-      "lines": 183,
+    "Vairas.DocumentManagement.Business/Services/DocumentFileService.cs": {
+      "lines": 67,
+      "covered": 65,
+      "branches": 22,
+      "branchesCovered": 21,
+      "linePercent": 97.01,
+      "branchPercent": 95.45
+    },
+    "Vairas.DocumentManagement.Business/Services/DocumentTemplateService.cs": {
+      "lines": 240,
+      "covered": 234,
+      "branches": 36,
+      "branchesCovered": 32,
+      "linePercent": 97.5,
+      "branchPercent": 88.89
+    },
+    "Rendering/EvidenceTable.cs": {
+      "lines": 89,
+      "covered": 87,
+      "branches": 30,
+      "branchesCovered": 21,
+      "linePercent": 97.75,
+      "branchPercent": 70.0
+    },
+    "Vairas.DocumentManagement.Business/Services/DocumentGenerationService.cs": {
+      "lines": 186,
       "covered": 182,
-      "branches": 208,
-      "branchesCovered": 151,
-      "linePercent": 99.45,
-      "branchPercent": 72.6
+      "branches": 56,
+      "branchesCovered": 51,
+      "linePercent": 97.85,
+      "branchPercent": 91.07
     },
-    "Vairas.DocumentManagement.Business/BadRequestException.cs": {
+    "Vairas.DocumentManagement.Business/Services/DocumentDownloadService.cs": {
+      "lines": 237,
+      "covered": 233,
+      "branches": 132,
+      "branchesCovered": 121,
+      "linePercent": 98.31,
+      "branchPercent": 91.67
+    },
+    "Vairas.DocumentManagement.Business/Services/DocumentPublicationService.cs": {
+      "lines": 236,
+      "covered": 232,
+      "branches": 74,
+      "branchesCovered": 67,
+      "linePercent": 98.31,
+      "branchPercent": 90.54
+    },
+    "Configuration/ApiDocumentTransformer.cs": {
+      "lines": 128,
+      "covered": 126,
+      "branches": 34,
+      "branchesCovered": 25,
+      "linePercent": 98.44,
+      "branchPercent": 73.53
+    },
+    "Vairas.DocumentManagement.Business/Services/EvidenceInvalidationService.cs": {
+      "lines": 133,
+      "covered": 131,
+      "branches": 32,
+      "branchesCovered": 31,
+      "linePercent": 98.5,
+      "branchPercent": 96.88
+    },
+    "Vairas.DocumentManagement.Business/Services/TrainingContractService.cs": {
+      "lines": 161,
+      "covered": 159,
+      "branches": 22,
+      "branchesCovered": 21,
+      "linePercent": 98.76,
+      "branchPercent": 95.45
+    },
+    "Vairas.DocumentManagement.Business/Services/TrainingDocumentService.cs": {
+      "lines": 215,
+      "covered": 213,
+      "branches": 56,
+      "branchesCovered": 49,
+      "linePercent": 99.07,
+      "branchPercent": 87.5
+    },
+    "Configuration/AuthorizationConfiguration.cs": {
+      "lines": 15,
+      "covered": 15,
+      "branches": 2,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Configuration/ExceptionHandlingConfiguration.cs": {
+      "lines": 20,
+      "covered": 20,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Configuration/HealthChecksConfiguration.cs": {
+      "lines": 38,
+      "covered": 38,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Configuration/HttpClientsConfiguration.cs": {
+      "lines": 19,
+      "covered": 19,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Configuration/JsonSerializationConfiguration.cs": {
+      "lines": 17,
+      "covered": 17,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Configuration/LoggingConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Configuration/OpenApiConfiguration.cs": {
+      "lines": 10,
+      "covered": 10,
+      "branches": 2,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Configuration/Options/BlobOptionsValidator.cs": {
+      "lines": 8,
+      "covered": 8,
+      "branches": 8,
+      "branchesCovered": 4,
+      "linePercent": 100.0,
+      "branchPercent": 50.0
+    },
+    "Configuration/Options/DocumentBusOptionsValidator.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 6,
+      "branchesCovered": 3,
+      "linePercent": 100.0,
+      "branchPercent": 50.0
+    },
+    "Configuration/Options/DocumentOptionsValidator.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 4,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 50.0
+    },
+    "Configuration/OptionsConfiguration.cs": {
+      "lines": 31,
+      "covered": 31,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Configuration/WorkersConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Constants/AuthorizationPolicies.cs": {
       "lines": 1,
       "covered": 1,
       "branches": 0,
@@ -304,7 +504,7 @@
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Vairas.DocumentManagement.Business/BusinessException.cs": {
+    "Constants/IntegrationConstants.cs": {
       "lines": 1,
       "covered": 1,
       "branches": 0,
@@ -312,15 +512,287 @@
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Vairas.DocumentManagement.Business/ConflictException.cs": {
-      "lines": 1,
-      "covered": 1,
+    "Controllers/DocumentDownloads/DocumentDownloadsController.cs": {
+      "lines": 20,
+      "covered": 20,
       "branches": 0,
       "branchesCovered": 0,
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Vairas.DocumentManagement.Business/DocumentOptions.cs": {
+    "Controllers/DocumentGeneration/DocumentGenerationController.cs": {
+      "lines": 29,
+      "covered": 29,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Controllers/DocumentTemplates/DocumentTemplatesController.cs": {
+      "lines": 51,
+      "covered": 51,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Controllers/TrainingContracts/TrainingContractsController.cs": {
+      "lines": 37,
+      "covered": 37,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Controllers/TrainingDocuments/TrainingDocumentsController.cs": {
+      "lines": 58,
+      "covered": 58,
+      "branches": 2,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Controllers/VairasApiBaseController.cs": {
+      "lines": 9,
+      "covered": 9,
+      "branches": 6,
+      "branchesCovered": 5,
+      "linePercent": 100.0,
+      "branchPercent": 83.33
+    },
+    "DependencyInjection.cs": {
+      "lines": 15,
+      "covered": 15,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Integrations/DependencyCorrelationHandler.cs": {
+      "lines": 12,
+      "covered": 12,
+      "branches": 2,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Integrations/SchoolAuthorityClient.cs": {
+      "lines": 15,
+      "covered": 15,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Integrations/SelfProfileClient.cs": {
+      "lines": 13,
+      "covered": 13,
+      "branches": 4,
+      "branchesCovered": 3,
+      "linePercent": 100.0,
+      "branchPercent": 75.0
+    },
+    "Mappings/DocumentDownloadMappings.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Mappings/DocumentFileMappings.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Mappings/DocumentGenerationMappings.cs": {
+      "lines": 33,
+      "covered": 33,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Mappings/DocumentTemplateMappings.cs": {
+      "lines": 54,
+      "covered": 54,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Mappings/HistoryMappings.cs": {
+      "lines": 12,
+      "covered": 12,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Mappings/TrainingContractMappings.cs": {
+      "lines": 45,
+      "covered": 45,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Mappings/TrainingDocumentMappings.cs": {
+      "lines": 48,
+      "covered": 48,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Middleware/CorrelationMiddleware.cs": {
+      "lines": 24,
+      "covered": 24,
+      "branches": 16,
+      "branchesCovered": 13,
+      "linePercent": 100.0,
+      "branchPercent": 81.25
+    },
+    "Rendering/DemoTemplates.cs": {
+      "lines": 80,
+      "covered": 80,
+      "branches": 14,
+      "branchesCovered": 14,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Rendering/DocxText.cs": {
+      "lines": 20,
+      "covered": 20,
+      "branches": 4,
+      "branchesCovered": 4,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Rendering/TemplateFields.cs": {
+      "lines": 20,
+      "covered": 20,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Utils/HttpContextExtensions.cs": {
+      "lines": 17,
+      "covered": 17,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Constants/ArtifactFormats.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 4,
+      "branchesCovered": 4,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Constants/CommandNames.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Constants/GenerationFailureCodes.cs": {
+      "lines": 16,
+      "covered": 16,
+      "branches": 18,
+      "branchesCovered": 18,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Constants/SourceEvents.cs": {
+      "lines": 14,
+      "covered": 14,
+      "branches": 16,
+      "branchesCovered": 16,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/DependencyInjection.cs": {
+      "lines": 19,
+      "covered": 19,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Mappings/DocumentJobMappings.cs": {
+      "lines": 12,
+      "covered": 12,
+      "branches": 4,
+      "branchesCovered": 4,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Mappings/DocumentTemplateMappings.cs": {
+      "lines": 19,
+      "covered": 19,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Mappings/FileObjectMappings.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Mappings/StateEventMappings.cs": {
+      "lines": 19,
+      "covered": 19,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Mappings/TrainingContractMappings.cs": {
+      "lines": 23,
+      "covered": 23,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Mappings/TrainingDocumentMappings.cs": {
+      "lines": 23,
+      "covered": 23,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Models/DocumentAuthority.cs": {
+      "lines": 2,
+      "covered": 2,
+      "branches": 6,
+      "branchesCovered": 6,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Models/OwnerDecision.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 2,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Options/DocumentOptions.cs": {
       "lines": 2,
       "covered": 2,
       "branches": 0,
@@ -328,119 +800,87 @@
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Vairas.DocumentManagement.Business/DocumentService.Contracts.cs": {
-      "lines": 42,
-      "covered": 42,
-      "branches": 16,
-      "branchesCovered": 11,
-      "linePercent": 100.0,
-      "branchPercent": 68.75
-    },
-    "Vairas.DocumentManagement.Business/DocumentService.Templates.cs": {
-      "lines": 58,
-      "covered": 58,
-      "branches": 36,
-      "branchesCovered": 31,
-      "linePercent": 100.0,
-      "branchPercent": 86.11
-    },
-    "Vairas.DocumentManagement.Business/ForbiddenException.cs": {
-      "lines": 1,
-      "covered": 1,
+    "Vairas.DocumentManagement.Business/Services/CommandFingerprint.cs": {
+      "lines": 130,
+      "covered": 130,
       "branches": 0,
       "branchesCovered": 0,
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Vairas.DocumentManagement.Business/NotFoundException.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Vairas.DocumentManagement.Business/ServiceUnavailableException.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Vairas.DocumentManagement.Business/UnauthorizedException.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Vairas.DocumentManagement.Business/UnprocessableEntityException.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Vairas.DocumentManagement.Business/Wire.cs": {
-      "lines": 3,
-      "covered": 3,
-      "branches": 2,
-      "branchesCovered": 1,
-      "linePercent": 100.0,
-      "branchPercent": 50.0
-    },
-    "Program.cs": {
-      "lines": 30,
-      "covered": 30,
-      "branches": 4,
-      "branchesCovered": 2,
-      "linePercent": 100.0,
-      "branchPercent": 50.0
-    },
-    "Middleware/CorrelationMiddleware.cs": {
-      "lines": 10,
-      "covered": 10,
-      "branches": 10,
-      "branchesCovered": 5,
-      "linePercent": 100.0,
-      "branchPercent": 50.0
-    },
-    "Middleware/Problems.cs": {
-      "lines": 7,
-      "covered": 7,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Integrations/BlobFiles.cs": {
-      "lines": 15,
-      "covered": 15,
+    "Vairas.DocumentManagement.Business/Services/DocumentAuditService.cs": {
+      "lines": 84,
+      "covered": 84,
       "branches": 18,
-      "branchesCovered": 11,
+      "branchesCovered": 18,
       "linePercent": 100.0,
-      "branchPercent": 61.11
+      "branchPercent": 100.0
     },
-    "Integrations/DocumentActorFactory.cs": {
-      "lines": 12,
-      "covered": 12,
-      "branches": 24,
+    "Vairas.DocumentManagement.Business/Services/DocumentAuthorizationService.cs": {
+      "lines": 38,
+      "covered": 38,
+      "branches": 20,
+      "branchesCovered": 19,
+      "linePercent": 100.0,
+      "branchPercent": 95.0
+    },
+    "Vairas.DocumentManagement.Business/Services/DocumentCommandJournal.cs": {
+      "lines": 67,
+      "covered": 67,
+      "branches": 10,
+      "branchesCovered": 10,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Services/DocumentCommandValidator.cs": {
+      "lines": 26,
+      "covered": 26,
+      "branches": 14,
+      "branchesCovered": 14,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Services/DocumentDtoReader.cs": {
+      "lines": 13,
+      "covered": 13,
+      "branches": 4,
+      "branchesCovered": 4,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Business/Services/FileContentService.cs": {
+      "lines": 55,
+      "covered": 55,
+      "branches": 12,
       "branchesCovered": 12,
       "linePercent": 100.0,
-      "branchPercent": 50.0
+      "branchPercent": 100.0
     },
-    "Configuration/ApiDocumentTransformer.cs": {
-      "lines": 17,
-      "covered": 17,
-      "branches": 58,
-      "branchesCovered": 52,
+    "Vairas.DocumentManagement.Business/Services/GeneratedDocumentRecorder.cs": {
+      "lines": 129,
+      "covered": 129,
+      "branches": 12,
+      "branchesCovered": 12,
       "linePercent": 100.0,
-      "branchPercent": 89.66
+      "branchPercent": 100.0
     },
-    "Configuration/ConfigureAuthorization.cs": {
+    "Vairas.DocumentManagement.Business/Services/GenerationJobProcessor.cs": {
+      "lines": 211,
+      "covered": 211,
+      "branches": 54,
+      "branchesCovered": 50,
+      "linePercent": 100.0,
+      "branchPercent": 92.59
+    },
+    "Vairas.DocumentManagement.Business/Services/OwnerDecisionService.cs": {
+      "lines": 36,
+      "covered": 36,
+      "branches": 8,
+      "branchesCovered": 7,
+      "linePercent": 100.0,
+      "branchPercent": 87.5
+    },
+    "Vairas.DocumentManagement.Business/Services/StoredJson.cs": {
       "lines": 11,
       "covered": 11,
       "branches": 2,
@@ -448,39 +888,79 @@
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureDatabase.cs": {
+    "Vairas.DocumentManagement.Business/Services/TrainingEvidenceValidator.cs": {
+      "lines": 21,
+      "covered": 21,
+      "branches": 20,
+      "branchesCovered": 20,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Domain/Entities/ContractSignedCopy.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Domain/Entities/DocumentJob.cs": {
+      "lines": 35,
+      "covered": 35,
+      "branches": 18,
+      "branchesCovered": 16,
+      "linePercent": 100.0,
+      "branchPercent": 88.89
+    },
+    "Vairas.DocumentManagement.Domain/Entities/DocumentRules.cs": {
+      "lines": 39,
+      "covered": 39,
+      "branches": 28,
+      "branchesCovered": 26,
+      "linePercent": 100.0,
+      "branchPercent": 92.86
+    },
+    "Vairas.DocumentManagement.Domain/Entities/DocumentTemplate.cs": {
+      "lines": 20,
+      "covered": 20,
+      "branches": 4,
+      "branchesCovered": 3,
+      "linePercent": 100.0,
+      "branchPercent": 75.0
+    },
+    "Vairas.DocumentManagement.Domain/Entities/DocumentVersion.cs": {
+      "lines": 11,
+      "covered": 11,
+      "branches": 4,
+      "branchesCovered": 4,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Domain/Entities/DownloadGrant.cs": {
       "lines": 7,
       "covered": 7,
+      "branches": 2,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Domain/Entities/EvidenceCheckpoint.cs": {
+      "lines": 5,
+      "covered": 5,
       "branches": 0,
       "branchesCovered": 0,
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureDependencyInjection.cs": {
-      "lines": 8,
-      "covered": 8,
-      "branches": 0,
-      "branchesCovered": 0,
+    "Vairas.DocumentManagement.Domain/Entities/FileObject.cs": {
+      "lines": 7,
+      "covered": 7,
+      "branches": 2,
+      "branchesCovered": 2,
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureExceptionHandling.cs": {
-      "lines": 12,
-      "covered": 12,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Configuration/ConfigureHealthChecks.cs": {
-      "lines": 9,
-      "covered": 9,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Configuration/ConfigureJsonSerialization.cs": {
+    "Vairas.DocumentManagement.Domain/Entities/OperationReceipt.cs": {
       "lines": 14,
       "covered": 14,
       "branches": 0,
@@ -488,39 +968,127 @@
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureLogging.cs": {
-      "lines": 5,
-      "covered": 5,
+    "Vairas.DocumentManagement.Domain/Entities/PublicationDecision.cs": {
+      "lines": 8,
+      "covered": 8,
       "branches": 0,
       "branchesCovered": 0,
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureMessageBroker.cs": {
-      "lines": 5,
-      "covered": 5,
+    "Vairas.DocumentManagement.Domain/Entities/TemplateVersion.cs": {
+      "lines": 9,
+      "covered": 9,
       "branches": 0,
       "branchesCovered": 0,
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureOpenApi.cs": {
-      "lines": 6,
-      "covered": 6,
+    "Vairas.DocumentManagement.Domain/Entities/TrainingContract.cs": {
+      "lines": 10,
+      "covered": 10,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Domain/Entities/TrainingDocument.cs": {
+      "lines": 21,
+      "covered": 21,
       "branches": 4,
       "branchesCovered": 4,
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureOptions.cs": {
-      "lines": 17,
-      "covered": 17,
+    "Vairas.DocumentManagement.Domain/Exceptions/BadRequestException.cs": {
+      "lines": 1,
+      "covered": 1,
       "branches": 0,
       "branchesCovered": 0,
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureStorage.cs": {
+    "Vairas.DocumentManagement.Domain/Exceptions/ConflictException.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Domain/Exceptions/ForbiddenException.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Domain/Exceptions/NotFoundException.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Domain/Exceptions/ServiceUnavailableException.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Domain/Exceptions/UnauthorizedException.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Domain/Exceptions/UnprocessableEntityException.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Domain/Exceptions/VairasBaseException.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/DataAccess/DocumentDbContext.cs": {
+      "lines": 25,
+      "covered": 25,
+      "branches": 2,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/DependencyInjection.cs": {
+      "lines": 18,
+      "covered": 18,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/ContractSignedCopyEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/DocumentJobEntityTypeConfiguration.cs": {
       "lines": 7,
       "covered": 7,
       "branches": 0,
@@ -528,55 +1096,175 @@
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/Options/BlobOptionsValidator.cs": {
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/DocumentReviewEntityTypeConfiguration.cs": {
       "lines": 5,
       "covered": 5,
-      "branches": 12,
-      "branchesCovered": 4,
+      "branches": 0,
+      "branchesCovered": 0,
       "linePercent": 100.0,
-      "branchPercent": 33.33
+      "branchPercent": 100.0
     },
-    "Configuration/Options/DocumentBusOptionsValidator.cs": {
-      "lines": 3,
-      "covered": 3,
-      "branches": 6,
-      "branchesCovered": 4,
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/DocumentTemplateEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
       "linePercent": 100.0,
-      "branchPercent": 66.67
+      "branchPercent": 100.0
     },
-    "Configuration/Options/DocumentOptionsValidator.cs": {
-      "lines": 3,
-      "covered": 3,
-      "branches": 4,
-      "branchesCovered": 3,
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/DocumentVersionEntityTypeConfiguration.cs": {
+      "lines": 7,
+      "covered": 7,
+      "branches": 0,
+      "branchesCovered": 0,
       "linePercent": 100.0,
-      "branchPercent": 75.0
+      "branchPercent": 100.0
     },
-    "Configuration/Options/HttpsOrigin.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 4,
-      "branchesCovered": 2,
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/DownloadGrantEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
       "linePercent": 100.0,
-      "branchPercent": 50.0
+      "branchPercent": 100.0
     },
-    "Configuration/Options/JwtOptionsValidator.cs": {
-      "lines": 3,
-      "covered": 3,
-      "branches": 6,
-      "branchesCovered": 4,
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/EvidenceCheckpointEntityTypeConfiguration.cs": {
+      "lines": 4,
+      "covered": 4,
+      "branches": 0,
+      "branchesCovered": 0,
       "linePercent": 100.0,
-      "branchPercent": 66.67
+      "branchPercent": 100.0
     },
-    "Vairas.DocumentManagement.Domain/DocumentRules.cs": {
-      "lines": 15,
-      "covered": 15,
-      "branches": 46,
-      "branchesCovered": 43,
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/FileObjectEntityTypeConfiguration.cs": {
+      "lines": 7,
+      "covered": 7,
+      "branches": 0,
+      "branchesCovered": 0,
       "linePercent": 100.0,
-      "branchPercent": 93.48
+      "branchPercent": 100.0
     },
-    "Vairas.DocumentManagement.Persistance/CanonicalMappings.cs": {
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/InboxMessageEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/OperationOutcomeEntityTypeConfiguration.cs": {
+      "lines": 4,
+      "covered": 4,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/OperationReceiptEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/PublicationDecisionEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/RenderedArtifactEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/StateEventEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/TemplateVersionEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/TrainingContractEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/EntityTypeConfigurations/TrainingDocumentEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/Repositories/DocumentJobRepository.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/Repositories/DocumentTemplateRepository.cs": {
+      "lines": 33,
+      "covered": 33,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/Repositories/DownloadGrantRepository.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/Repositories/EvidenceCheckpointRepository.cs": {
+      "lines": 9,
+      "covered": 9,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/Repositories/FileObjectRepository.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/Repositories/InboxMessageRepository.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/Repositories/OperationReceiptRepository.cs": {
       "lines": 12,
       "covered": 12,
       "branches": 0,
@@ -584,17 +1272,49 @@
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Vairas.DocumentManagement.Persistance/DocumentDbContext.cs": {
-      "lines": 18,
-      "covered": 18,
-      "branches": 14,
-      "branchesCovered": 14,
+    "Vairas.DocumentManagement.Persistence/Repositories/PublicationDecisionRepository.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Vairas.DocumentManagement.Persistance/PersistenceFailureException.cs": {
-      "lines": 1,
-      "covered": 1,
+    "Vairas.DocumentManagement.Persistence/Repositories/RenderedArtifactRepository.cs": {
+      "lines": 20,
+      "covered": 20,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/Repositories/StateEventRepository.cs": {
+      "lines": 24,
+      "covered": 24,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/Repositories/TrainingContractRepository.cs": {
+      "lines": 25,
+      "covered": 25,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/Repositories/TrainingDocumentRepository.cs": {
+      "lines": 44,
+      "covered": 44,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.DocumentManagement.Persistence/UnitOfWorkTransaction.cs": {
+      "lines": 8,
+      "covered": 8,
       "branches": 0,
       "branchesCovered": 0,
       "linePercent": 100.0,
