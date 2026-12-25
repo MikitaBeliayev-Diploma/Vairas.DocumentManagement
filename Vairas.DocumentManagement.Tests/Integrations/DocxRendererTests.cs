@@ -1,49 +1,12 @@
-using DocumentFormat.OpenXml.Packaging;
-using DocumentFormat.OpenXml.Wordprocessing;
-using Vairas.DocumentManagement.Business;
-using Vairas.DocumentManagement.Domain;
-using Vairas.DocumentManagement.Integrations;
-using Xunit;
+namespace Vairas.DocumentManagement.Tests.Integrations;
 
-namespace Vairas.DocumentManagement.Tests;
-
-public sealed class DomainAndRendererTests
+/// <summary>The DOCX renderer: which templates it accepts and what it writes into them.</summary>
+[TestFixture, Category("Unit")]
+public sealed class DocxRendererTests
 {
-    [Theory]
-    [InlineData("Prepared", "Indeterminate", true)]
-    [InlineData("Indeterminate", "PublishedReady", true)]
-    [InlineData("Prepared", "PublishedReview", true)]
-    [InlineData("PublishedReady", "PublishedReady", true)]
-    [InlineData("PublishedReview", "Stale", true)]
-    [InlineData("Stale", "Withdrawn", true)]
-    [InlineData("Stale", "PublishedReady", false)]
-    [InlineData("Withdrawn", "Prepared", false)]
-    [InlineData("Prepared", "Prepared", false)]
-    public void Lifecycle_is_terminal_for_stale_and_withdrawn(string from, string to, bool expected) =>
-        Assert.Equal(expected, DocumentRules.CanTransition(from, to));
-
-    [Fact]
-    public void Readiness_is_never_inferred_from_a_pointer_or_completed_job()
-    {
-        Assert.True(DocumentRules.CurrentUse("PublishedReady", true, 4, 4, true));
-        Assert.False(DocumentRules.CurrentUse("PublishedReady", true, 4, 5, true));
-        Assert.False(DocumentRules.CurrentUse("PublishedReady", true, 4, 4, false));
-        Assert.False(DocumentRules.CurrentUse("PublishedReview", true, 4, 4, true));
-        Assert.False(DocumentRules.CanRead(false, false, true, "TrainingContract", true));
-        Assert.True(DocumentRules.CanRead(false, true, false, "TrainingContract", true));
-        Assert.False(DocumentRules.CanRead(false, true, false, "PracticalJournal", false));
-        Assert.False(DocumentRules.CanRead(false, true, false, "PracticalJournal", true));
-        Assert.False(DocumentRules.CanRead(false, true, false, "CompletionReport", true));
-        Assert.False(DocumentRules.CanRead(false, false, true, "PracticalJournal", true));
-        Assert.True(DocumentRules.CanRead(true, false, false, "PracticalJournal", false));
-        Assert.Equal("Unselected", DocumentRules.Pointer(null));
-        Assert.Equal(64, DocumentRules.Digest("payload").Length);
-    }
-
-    [Theory]
-    [InlineData("TrainingContract")]
-    [InlineData("PracticalJournal")]
-    [InlineData("CompletionReport")]
+    [TestCase("TrainingContract")]
+    [TestCase("PracticalJournal")]
+    [TestCase("CompletionReport")]
     public void Demo_templates_are_valid_and_fill_exact_unicode_inputs(string kind)
     {
         var renderer = new DocxRenderer(new(), new());
@@ -104,13 +67,13 @@ public sealed class DomainAndRendererTests
         );
         var result = renderer.Fill(template, basis);
         using var doc = WordprocessingDocument.Open(new MemoryStream(result), false);
-        Assert.Contains("Микита Learner", doc.MainDocumentPart!.Document.InnerText);
-        Assert.Contains("Škola <B>", doc.MainDocumentPart.Document.InnerText);
-        Assert.Contains("DEMO", doc.MainDocumentPart.Document.InnerText);
-        Assert.Empty(new DocumentFormat.OpenXml.Validation.OpenXmlValidator().Validate(doc));
+        Assert.That(doc.MainDocumentPart!.Document.InnerText, Does.Contain("Микита Learner"));
+        Assert.That(doc.MainDocumentPart.Document.InnerText, Does.Contain("Škola <B>"));
+        Assert.That(doc.MainDocumentPart.Document.InnerText, Does.Contain("DEMO"));
+        Assert.That(new OpenXmlValidator().Validate(doc), Is.Empty);
     }
 
-    [Fact]
+    [Test]
     public void A_completion_report_names_preparer_time_and_confirmed_training_even_when_the_template_omits_them()
     {
         // AC-040. A journal template has none of the three fields; used for a completion report it must still state them.
@@ -184,14 +147,14 @@ public sealed class DomainAndRendererTests
         );
         using var doc = WordprocessingDocument.Open(new MemoryStream(renderer.Fill(template, basis)), false);
         var text = doc.MainDocumentPart!.Document.InnerText;
-        Assert.Contains(preparer.ToString("D"), text);
-        Assert.Contains($"Ona Administratorė (user {preparer:D})", text);
-        Assert.Contains("Theory 600 min; practical 1350 min", text);
-        Assert.Contains("2026-12-01T09:00:00", text);
-        Assert.Empty(new DocumentFormat.OpenXml.Validation.OpenXmlValidator().Validate(doc));
+        Assert.That(text, Does.Contain(preparer.ToString("D")));
+        Assert.That(text, Does.Contain($"Ona Administratorė (user {preparer:D})"));
+        Assert.That(text, Does.Contain("Theory 600 min; practical 1350 min"));
+        Assert.That(text, Does.Contain("2026-12-01T09:00:00"));
+        Assert.That(new OpenXmlValidator().Validate(doc), Is.Empty);
     }
 
-    [Fact]
+    [Test]
     public void A_journal_names_the_version_and_source_of_each_fact_and_keeps_required_fields_a_template_left_out()
     {
         // AC-037/038: every row says which record version and lesson source it rests on; enrollment, programme version,
@@ -281,16 +244,16 @@ public sealed class DomainAndRendererTests
         );
         using var doc = WordprocessingDocument.Open(new MemoryStream(renderer.Fill(template, basis)), false);
         var text = doc.MainDocumentPart!.Document.InnerText;
-        Assert.Contains($"record version {fact:D}", text);
-        Assert.Contains($"lesson source {source:D}", text);
-        Assert.Contains(enrollment.ToString("D"), text);
-        Assert.Contains("Readiness:", text);
-        Assert.Contains("Missing or unresolved items:", text);
-        Assert.Contains("StudentConfirmation", text);
-        Assert.Empty(new DocumentFormat.OpenXml.Validation.OpenXmlValidator().Validate(doc));
+        Assert.That(text, Does.Contain($"record version {fact:D}"));
+        Assert.That(text, Does.Contain($"lesson source {source:D}"));
+        Assert.That(text, Does.Contain(enrollment.ToString("D")));
+        Assert.That(text, Does.Contain("Readiness:"));
+        Assert.That(text, Does.Contain("Missing or unresolved items:"));
+        Assert.That(text, Does.Contain("StudentConfirmation"));
+        Assert.That(new OpenXmlValidator().Validate(doc), Is.Empty);
     }
 
-    [Fact]
+    [Test]
     public void Unknown_fields_and_external_relationships_are_rejected_before_conversion()
     {
         var renderer = new DocxRenderer(new(), new());
@@ -303,7 +266,7 @@ public sealed class DomainAndRendererTests
             document.MainDocumentPart!.Document.Descendants<Tag>().First().Val = "execute";
             document.MainDocumentPart.Document.Save();
         }
-        Business.ThrowsBusiness(() => renderer.ValidateTemplate(buffer.ToArray(), "TrainingContract"));
+        Assert.Catch<BusinessException>(() => renderer.ValidateTemplate(buffer.ToArray(), "TrainingContract"));
         using var other = new MemoryStream();
         other.Write(bytes);
         other.Position = 0;
@@ -315,6 +278,6 @@ public sealed class DomainAndRendererTests
             );
         }
 
-        Business.ThrowsBusiness(() => renderer.ValidateTemplate(other.ToArray(), "TrainingContract"));
+        Assert.Catch<BusinessException>(() => renderer.ValidateTemplate(other.ToArray(), "TrainingContract"));
     }
 }

@@ -1,19 +1,13 @@
-using System.Text;
-using DotNet.Testcontainers.Builders;
-using DotNet.Testcontainers.Containers;
-using Vairas.DocumentManagement.Configuration.Options;
-using Vairas.DocumentManagement.Integrations;
-using Xunit;
+namespace Vairas.DocumentManagement.Tests.Integrations;
 
-namespace Vairas.DocumentManagement.Tests;
-
-[Trait("Category", "Infrastructure")]
-public sealed class InfrastructureTests
+/// <summary>The real file storage and malware scanner, each in its own container.</summary>
+[TestFixture, Category("Infrastructure")]
+public sealed class StorageAndScannerTests
 {
-    [Fact]
+    [Test]
     public async Task Real_private_Azurite_and_ClamAV_enforce_no_overwrite_and_reject_Eicar()
     {
-        var storageKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(64));
+        var storageKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
         await using var azurite = new ContainerBuilder("mcr.microsoft.com/azure-storage/azurite:3.35.0")
             .WithPortBinding(10000, true)
             .WithEnvironment("AZURITE_ACCOUNTS", "synthetic:" + storageKey)
@@ -36,8 +30,8 @@ public sealed class InfrastructureTests
         var files = new BlobFiles(container);
         var bytes = "%PDF-1.7 clean fixture"u8.ToArray();
         await files.PutAsync("school/file", bytes, "application/pdf", default);
-        Assert.Equal(bytes, await files.GetAsync("school/file", bytes.Length, default));
-        await Assert.ThrowsAsync<Azure.RequestFailedException>(() =>
+        Assert.That(await files.GetAsync("school/file", bytes.Length, default), Is.EqualTo(bytes));
+        Assert.ThrowsAsync<Azure.RequestFailedException>(() =>
             files.PutAsync("school/file", [1], "application/pdf", default)
         );
         var scanner = new ClamScanner(
@@ -48,11 +42,11 @@ public sealed class InfrastructureTests
                 TimeoutSeconds = 20,
             }
         );
-        Assert.Equal("Clean", await scanner.ScanAsync(bytes, default));
+        Assert.That(await scanner.ScanAsync(bytes, default), Is.EqualTo("Clean"));
         var eicar = Encoding.ASCII.GetBytes("X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*");
-        Assert.Equal("Rejected", await scanner.ScanAsync(eicar, default));
+        Assert.That(await scanner.ScanAsync(eicar, default), Is.EqualTo("Rejected"));
         using var anonymous = new HttpClient();
         using var response = await anonymous.GetAsync(container.GetBlobClient("school/file").Uri);
-        Assert.False(response.IsSuccessStatusCode);
+        Assert.That(response.IsSuccessStatusCode, Is.False);
     }
 }
