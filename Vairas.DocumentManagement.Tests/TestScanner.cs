@@ -7,4 +7,8 @@ using Xunit;
 namespace Vairas.DocumentManagement.Tests;
 
 public sealed class TestScanner : IFileScanner
-{ public string Status { get; set; } = "Clean"; public Task<string> ScanAsync(byte[] bytes, CancellationToken ct) => Task.FromResult(Status); }
+{
+    public string Status { get; set; } = "Clean";
+
+    public Task<string> ScanAsync(byte[] bytes, CancellationToken ct) => Task.FromResult(Status);
+}

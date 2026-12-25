@@ -10,10 +10,21 @@ public static class DatabaseCommands
 {
     public static async Task RunAsync(string[] args)
     {
-        var connection = Environment.GetEnvironmentVariable("VAIRAS_MIGRATION_CONNECTION") ?? throw new InvalidOperationException("Supply VAIRAS_MIGRATION_CONNECTION externally.");
+        var connection = Environment.GetEnvironmentVariable("VAIRAS_MIGRATION_CONNECTION")
+            ?? throw new InvalidOperationException("Supply VAIRAS_MIGRATION_CONNECTION externally.");
         if (args.Contains("--migrate"))
-        { await using var db = new DocumentDbContext(new DbContextOptionsBuilder<DocumentDbContext>().UseNpgsql(connection).Options); await db.Database.MigrateAsync(); }
+        {
+            await using var db = new DocumentDbContext(
+                new DbContextOptionsBuilder<DocumentDbContext>().UseNpgsql(connection).Options
+            );
+            await db.Database.MigrateAsync();
+        }
         if (args.Contains("--grant-runtime"))
-        { await using var db = new NpgsqlConnection(connection); await db.OpenAsync(); await using var command = new NpgsqlCommand(Sql.Read("runtime-grants.sql"),db); await command.ExecuteNonQueryAsync(); }
+        {
+            await using var db = new NpgsqlConnection(connection);
+            await db.OpenAsync();
+            await using var command = new NpgsqlCommand(Sql.Read("runtime-grants.sql"), db);
+            await command.ExecuteNonQueryAsync();
+        }
     }
 }

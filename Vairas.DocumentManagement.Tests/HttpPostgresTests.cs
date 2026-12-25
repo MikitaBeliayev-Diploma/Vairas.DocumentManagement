@@ -31,22 +31,37 @@ public sealed class HttpPostgresTests(PostgresFixture fixture)
         Assert.NotNull(created.Headers.Location);
         using var replay = await client.PostAsJsonAsync(path, input);
         Assert.Equal(HttpStatusCode.OK, replay.StatusCode);
-        Assert.Equal(template, (await replay.Content.ReadFromJsonAsync<TemplateResponse>())! with { Versions = template.Versions });
+        Assert.Equal(
+            template,
+            (await replay.Content.ReadFromJsonAsync<TemplateResponse>())! with
+            {
+                Versions = template.Versions,
+            }
+        );
         using var reused = await client.PostAsJsonAsync(path, input with { Name = "Different payload" });
         Assert.Equal(HttpStatusCode.Conflict, reused.StatusCode);
         client.DefaultRequestHeaders.Remove("Idempotency-Key");
         using var missingKey = await client.PostAsJsonAsync(path, input);
         Assert.Equal(HttpStatusCode.BadRequest, missingKey.StatusCode);
         client.DefaultRequestHeaders.Add("Idempotency-Key", Guid.NewGuid().ToString());
-        using var renamed = await client.PutAsJsonAsync(path + "/" + template.TemplateId, new RenameTemplateRequest("Renamed", template.Revision));
+        using var renamed = await client.PutAsJsonAsync(
+            path + "/" + template.TemplateId,
+            new RenameTemplateRequest("Renamed", template.Revision)
+        );
         Assert.Equal(HttpStatusCode.OK, renamed.StatusCode);
         client.DefaultRequestHeaders.Remove("Idempotency-Key");
         client.DefaultRequestHeaders.Add("Idempotency-Key", Guid.NewGuid().ToString());
-        using var stale = await client.PutAsJsonAsync(path + "/" + template.TemplateId, new RenameTemplateRequest("Stale", template.Revision));
+        using var stale = await client.PutAsJsonAsync(
+            path + "/" + template.TemplateId,
+            new RenameTemplateRequest("Stale", template.Revision)
+        );
         Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
         var items = await client.GetFromJsonAsync<TemplateResponse[]>(path);
         Assert.Equal("Renamed", Assert.Single(items!).Name);
-        Assert.Equal("Renamed", (await client.GetFromJsonAsync<TemplateResponse>(path + "/" + template.TemplateId))!.Name);
+        Assert.Equal(
+            "Renamed",
+            (await client.GetFromJsonAsync<TemplateResponse>(path + "/" + template.TemplateId))!.Name
+        );
     }
 
     [Fact]
@@ -60,20 +75,26 @@ public sealed class HttpPostgresTests(PostgresFixture fixture)
         var scope = $"?schoolId={world.School}";
         var version = Assert.Single(document.Versions);
         client.DefaultRequestHeaders.Add("Idempotency-Key", Guid.NewGuid().ToString());
-        using var reviewed = await client.PostAsJsonAsync(path + $"/versions/{version.DocumentVersionId}/review" + scope,
-            new VersionCommandRequest(document.Revision, version.Revision, "HTTP administrator review"));
+        using var reviewed = await client.PostAsJsonAsync(
+            path + $"/versions/{version.DocumentVersionId}/review" + scope,
+            new VersionCommandRequest(document.Revision, version.Revision, "HTTP administrator review")
+        );
         Assert.Equal(HttpStatusCode.OK, reviewed.StatusCode);
         document = (await reviewed.Content.ReadFromJsonAsync<DocumentResponse>())!;
         version = Assert.Single(document.Versions);
         Assert.True(version.Reviewed);
         client.DefaultRequestHeaders.Remove("Idempotency-Key");
         client.DefaultRequestHeaders.Add("Idempotency-Key", Guid.NewGuid().ToString());
-        using var published = await client.PostAsJsonAsync(path + $"/versions/{version.DocumentVersionId}/publish" + scope,
-            new PublishRequest(document.Revision, version.Revision, "Review", "HTTP review-only publication"));
+        using var published = await client.PostAsJsonAsync(
+            path + $"/versions/{version.DocumentVersionId}/publish" + scope,
+            new PublishRequest(document.Revision, version.Revision, "Review", "HTTP review-only publication")
+        );
         Assert.Equal(HttpStatusCode.OK, published.StatusCode);
         document = (await published.Content.ReadFromJsonAsync<DocumentResponse>())!;
         Assert.Equal("PublishedReview", Assert.Single(document.Versions).State);
-        var listed = await client.GetFromJsonAsync<DocumentResponse[]>($"/api/v1/enrollments/{world.Enrollment}/documents" + scope);
+        var listed = await client.GetFromJsonAsync<DocumentResponse[]>(
+            $"/api/v1/enrollments/{world.Enrollment}/documents" + scope
+        );
         Assert.Equal(document.DocumentId, Assert.Single(listed!).DocumentId);
         var history = await client.GetFromJsonAsync<HistoryResponse[]>(path + "/history" + scope);
         Assert.True(history!.Length >= 3);

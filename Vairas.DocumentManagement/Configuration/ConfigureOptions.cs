@@ -9,7 +9,10 @@ public static class ConfigureOptions
 {
     public static IServiceCollection AddDocumentOptions(this IServiceCollection services, IConfiguration configuration)
     {
-        AddValidated<DatabaseOptions, DatabaseOptionsValidator>(services, configuration.GetSection("ConnectionStrings"));
+        AddValidated<DatabaseOptions, DatabaseOptionsValidator>(
+            services,
+            configuration.GetSection("ConnectionStrings")
+        );
         AddValidated<JwtOptions, JwtOptionsValidator>(services, configuration.GetSection("Authentication"));
         AddValidated<DependencyOptions, DependencyOptionsValidator>(services, configuration.GetSection("Dependencies"));
         AddValidated<DocumentOptions, DocumentOptionsValidator>(services, configuration.GetSection("Documents"));

@@ -11,13 +11,18 @@ namespace Vairas.DocumentManagement.Tests;
 
 public sealed class ExceptionHandlingTests
 {
-    private static PostgresException Postgres(string sqlState, string? constraint = null) => new("synthetic", "ERROR", "ERROR", sqlState, constraintName: constraint);
-    private static DbUpdateException Update(string sqlState, string? constraint = null) => new("synthetic", Postgres(sqlState, constraint));
+    private static PostgresException Postgres(string sqlState, string? constraint = null) =>
+        new("synthetic", "ERROR", "ERROR", sqlState, constraintName: constraint);
+
+    private static DbUpdateException Update(string sqlState, string? constraint = null) =>
+        new("synthetic", Postgres(sqlState, constraint));
 
     [Fact]
     public void Optimistic_concurrency_becomes_a_revision_conflict()
     {
-        var translated = Assert.IsType<ConflictException>(DatabaseExceptionTranslator.Translate(new DbUpdateConcurrencyException()));
+        var translated = Assert.IsType<ConflictException>(
+            DatabaseExceptionTranslator.Translate(new DbUpdateConcurrencyException())
+        );
         Assert.Equal("REVISION_CONFLICT", translated.Code);
     }
 
@@ -30,17 +35,32 @@ public sealed class ExceptionHandlingTests
         Assert.Same(original, translated.InnerException);
     }
 
-    [Theory, InlineData(PostgresErrorCodes.SerializationFailure), InlineData(PostgresErrorCodes.DeadlockDetected), InlineData(PostgresErrorCodes.LockNotAvailable)]
+    [
+        Theory,
+        InlineData(PostgresErrorCodes.SerializationFailure),
+        InlineData(PostgresErrorCodes.DeadlockDetected),
+        InlineData(PostgresErrorCodes.LockNotAvailable)
+    ]
     public void Transient_transaction_failures_ask_for_a_retry(string state)
     {
-        var translated = Assert.IsType<ServiceUnavailableException>(DatabaseExceptionTranslator.Translate(Postgres(state)));
+        var translated = Assert.IsType<ServiceUnavailableException>(
+            DatabaseExceptionTranslator.Translate(Postgres(state))
+        );
         Assert.Equal("RETRY_REQUIRED", translated.Code);
     }
 
-    [Theory, InlineData(PostgresErrorCodes.UniqueViolation), InlineData(PostgresErrorCodes.ExclusionViolation), InlineData(PostgresErrorCodes.ForeignKeyViolation), InlineData(PostgresErrorCodes.CheckViolation)]
+    [
+        Theory,
+        InlineData(PostgresErrorCodes.UniqueViolation),
+        InlineData(PostgresErrorCodes.ExclusionViolation),
+        InlineData(PostgresErrorCodes.ForeignKeyViolation),
+        InlineData(PostgresErrorCodes.CheckViolation)
+    ]
     public void Unrecognised_integrity_violations_are_implementation_defects_not_business_conflicts(string state)
     {
-        var failure = Assert.IsType<PersistenceFailureException>(DatabaseExceptionTranslator.Translate(Update(state, "synthetic_check")));
+        var failure = Assert.IsType<PersistenceFailureException>(
+            DatabaseExceptionTranslator.Translate(Update(state, "synthetic_check"))
+        );
         Assert.Equal((state, "synthetic_check"), (failure.SqlState, failure.Constraint));
     }
 
@@ -52,11 +72,18 @@ public sealed class ExceptionHandlingTests
         Assert.Null(DatabaseExceptionTranslator.Translate(new InvalidOperationException()));
     }
 
-    private static async Task<(int Status, string Body)> Handle(Exception exception, CancellationToken aborted = default)
+    private static async Task<(int Status, string Body)> Handle(
+        Exception exception,
+        CancellationToken aborted = default
+    )
     {
         var http = new DefaultHttpContext { RequestAborted = aborted };
         http.Response.Body = new MemoryStream();
-        await new ApiExceptionHandler(NullLogger<ApiExceptionHandler>.Instance).TryHandleAsync(http, exception, default);
+        await new ApiExceptionHandler(NullLogger<ApiExceptionHandler>.Instance).TryHandleAsync(
+            http,
+            exception,
+            default
+        );
         http.Response.Body.Position = 0;
         return (http.Response.StatusCode, await new StreamReader(http.Response.Body).ReadToEndAsync());
     }
@@ -66,9 +93,13 @@ public sealed class ExceptionHandlingTests
     {
         (BusinessException Exception, int Status)[] items =
         [
-            (new BadRequestException("VALIDATION_FAILED"), 400), (new UnauthorizedException("SESSION_INVALID"), 401), (new ForbiddenException("ACCESS_DENIED"), 403),
-            (new NotFoundException("NOT_FOUND"), 404), (new ConflictException("REVISION_CONFLICT"), 409), (new UnprocessableEntityException("DOCUMENT_RULE"), 422),
-            (new ServiceUnavailableException("DEPENDENCY_UNAVAILABLE"), 503)
+            (new BadRequestException("VALIDATION_FAILED"), 400),
+            (new UnauthorizedException("SESSION_INVALID"), 401),
+            (new ForbiddenException("ACCESS_DENIED"), 403),
+            (new NotFoundException("NOT_FOUND"), 404),
+            (new ConflictException("REVISION_CONFLICT"), 409),
+            (new UnprocessableEntityException("DOCUMENT_RULE"), 422),
+            (new ServiceUnavailableException("DEPENDENCY_UNAVAILABLE"), 503),
         ];
         foreach (var item in items)
         {
@@ -81,7 +112,13 @@ public sealed class ExceptionHandlingTests
     [Fact]
     public async Task Unexpected_failures_are_a_generic_500_without_internal_details()
     {
-        var (status, body) = await Handle(new PersistenceFailureException("23514", "synthetic_check", new InvalidOperationException("secret-connection-detail")));
+        var (status, body) = await Handle(
+            new PersistenceFailureException(
+                "23514",
+                "synthetic_check",
+                new InvalidOperationException("secret-connection-detail")
+            )
+        );
         Assert.Equal(500, status);
         Assert.Contains("INTERNAL_ERROR", body);
         Assert.DoesNotContain("secret-connection-detail", body);

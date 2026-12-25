@@ -20,7 +20,9 @@ public sealed class DocumentApiFactory(World world) : WebApplicationFactory<Prog
         {
             services.PostConfigure<DocumentOptions>(options => options.WorkersEnabled = false);
             services.RemoveAll<IConfigureOptions<AuthenticationOptions>>();
-            services.AddAuthentication("User").AddScheme<AuthenticationSchemeOptions, DocumentTestAuthentication>("User", _ => { });
+            services
+                .AddAuthentication("User")
+                .AddScheme<AuthenticationSchemeOptions, DocumentTestAuthentication>("User", _ => { });
             services.RemoveAll<IDocumentService>();
             services.AddSingleton<IDocumentService>(world.Service);
             services.RemoveAll<IDocumentActorFactory>();

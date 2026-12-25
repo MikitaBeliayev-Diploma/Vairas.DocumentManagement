@@ -11,8 +11,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
 using Vairas.DocumentManagement.Business;
 using Vairas.DocumentManagement.Integrations;
@@ -33,7 +33,9 @@ public sealed class ApiPipelineTests(PostgresFixture fixture) : IAsyncLifetime
     private readonly TestClock clock = new();
     private WebApplicationFactory<Program> factory = null!;
     private HttpClient api = null!;
-    private readonly Guid user = Guid.NewGuid(), session = Guid.NewGuid(), school = Guid.NewGuid();
+    private readonly Guid user = Guid.NewGuid(),
+        session = Guid.NewGuid(),
+        school = Guid.NewGuid();
 
     public Task InitializeAsync()
     {
@@ -43,55 +45,110 @@ public sealed class ApiPipelineTests(PostgresFixture fixture) : IAsyncLifetime
         factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
         {
             host.UseEnvironment("Development");
-            host.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["ConnectionStrings:DocumentManagement"] = fixture.Runtime,
-                ["ConnectionStrings:Delivery"] = fixture.Delivery,
-                ["Blob:ConnectionString"] = "UseDevelopmentStorage=true",
-                ["Documents:WorkersEnabled"] = "false",
-                ["Dependencies:ClientSecret"] = Guid.NewGuid().ToString("N"),
-                ["Authentication:Issuer"] = Issuer,
-                ["Authentication:Authority"] = Issuer
-            }));
+            host.ConfigureAppConfiguration(
+                (_, config) =>
+                    config.AddInMemoryCollection(
+                        new Dictionary<string, string?>
+                        {
+                            ["ConnectionStrings:DocumentManagement"] = fixture.Runtime,
+                            ["ConnectionStrings:Delivery"] = fixture.Delivery,
+                            ["Blob:ConnectionString"] = "UseDevelopmentStorage=true",
+                            ["Documents:WorkersEnabled"] = "false",
+                            ["Dependencies:ClientSecret"] = Guid.NewGuid().ToString("N"),
+                            ["Authentication:Issuer"] = Issuer,
+                            ["Authentication:Authority"] = Issuer,
+                        }
+                    )
+            );
             host.ConfigureServices(services =>
             {
                 services.PostConfigure<JwtBearerOptions>("User", options =>
                 {
                     options.RequireHttpsMetadata = false;
-                    options.TokenValidationParameters.IssuerSigningKey = new RsaSecurityKey(signing.ExportParameters(false)) { KeyId = "test" };
-                    options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(new OpenIdConnectConfiguration { Issuer = Issuer });
+                    options.TokenValidationParameters.IssuerSigningKey = new RsaSecurityKey(
+                        signing.ExportParameters(false)
+                    )
+                    {
+                        KeyId = "test",
+                    };
+                    options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(
+                        new OpenIdConnectConfiguration { Issuer = Issuer }
+                    );
                 });
-                services.RemoveAll<IDependencyTransport>(); services.AddScoped<IDependencyTransport>(_ => new FakeTransport(user, session));
-                services.RemoveAll<IDocumentOwners>(); services.AddSingleton<IDocumentOwners>(owners);
-                services.RemoveAll<IPrivateFiles>(); services.AddSingleton<IPrivateFiles>(new TestFiles());
-                services.RemoveAll<IFileScanner>(); services.AddSingleton<IFileScanner>(new TestScanner());
-                services.RemoveAll<IDocumentRenderer>(); services.AddSingleton<IDocumentRenderer>(new TestRenderer());
+                services.RemoveAll<IDependencyTransport>();
+                services.AddScoped<IDependencyTransport>(_ => new FakeTransport(user, session));
+                services.RemoveAll<IDocumentOwners>();
+                services.AddSingleton<IDocumentOwners>(owners);
+                services.RemoveAll<IPrivateFiles>();
+                services.AddSingleton<IPrivateFiles>(new TestFiles());
+                services.RemoveAll<IFileScanner>();
+                services.AddSingleton<IFileScanner>(new TestScanner());
+                services.RemoveAll<IDocumentRenderer>();
+                services.AddSingleton<IDocumentRenderer>(new TestRenderer());
             });
         });
         api = factory.CreateClient();
         return Task.CompletedTask;
     }
 
-    public async Task DisposeAsync() { api.Dispose(); await factory.DisposeAsync(); signing.Dispose(); }
-
-    private string Token(Guid? sub = null, string audience = "vairas-document-management", DateTimeOffset? expires = null, RSA? key = null)
+    public async Task DisposeAsync()
     {
-        var credentials = new SigningCredentials(new RsaSecurityKey((key ?? signing).ExportParameters(true)) { KeyId = "test" }, SecurityAlgorithms.RsaSha256);
-        var token = new JwtSecurityToken(Issuer, audience, [new Claim("sub", (sub ?? user).ToString("D")), new Claim("sid", session.ToString("D"))],
-            (expires ?? DateTimeOffset.UtcNow.AddMinutes(5)).UtcDateTime.AddMinutes(-6), (expires ?? DateTimeOffset.UtcNow.AddMinutes(5)).UtcDateTime, credentials);
+        api.Dispose();
+        await factory.DisposeAsync();
+        signing.Dispose();
+    }
+
+    private string Token(
+        Guid? sub = null,
+        string audience = "vairas-document-management",
+        DateTimeOffset? expires = null,
+        RSA? key = null
+    )
+    {
+        var credentials = new SigningCredentials(
+            new RsaSecurityKey((key ?? signing).ExportParameters(true)) { KeyId = "test" },
+            SecurityAlgorithms.RsaSha256
+        );
+        var token = new JwtSecurityToken(
+            Issuer,
+            audience,
+            [new Claim("sub", (sub ?? user).ToString("D")), new Claim("sid", session.ToString("D"))],
+            (expires ?? DateTimeOffset.UtcNow.AddMinutes(5)).UtcDateTime.AddMinutes(-6),
+            (expires ?? DateTimeOffset.UtcNow.AddMinutes(5)).UtcDateTime,
+            credentials
+        );
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    private HttpRequestMessage Request(HttpMethod method, string path, object? body = null, string? token = null, Guid? key = null)
+    private HttpRequestMessage Request(
+        HttpMethod method,
+        string path,
+        object? body = null,
+        string? token = null,
+        Guid? key = null
+    )
     {
         var request = new HttpRequestMessage(method, path);
-        if (token is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        if (key is not null) request.Headers.Add("Idempotency-Key", key.Value.ToString("D"));
-        if (body is not null) request.Content = JsonContent.Create(body);
+        if (token is not null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        }
+
+        if (key is not null)
+        {
+            request.Headers.Add("Idempotency-Key", key.Value.ToString("D"));
+        }
+
+        if (body is not null)
+        {
+            request.Content = JsonContent.Create(body);
+        }
+
         return request;
     }
 
-    private static async Task<JsonElement> Json(HttpResponseMessage response) => await response.Content.ReadFromJsonAsync<JsonElement>();
+    private static async Task<JsonElement> Json(HttpResponseMessage response) =>
+        await response.Content.ReadFromJsonAsync<JsonElement>();
 
     [Fact]
     public async Task Health_and_openapi_are_served_and_ready_requires_the_restricted_runtime_role()
@@ -114,7 +171,15 @@ public sealed class ApiPipelineTests(PostgresFixture fixture) : IAsyncLifetime
         Assert.Equal("AUTHENTICATION_REQUIRED", (await Json(anonymous)).GetProperty("code").GetString());
         Assert.Equal("Bearer", anonymous.Headers.WwwAuthenticate.Single().Scheme);
         using var foreign = RSA.Create(2048);
-        foreach (var token in new[] { "not-a-jwt", Token(expires: DateTimeOffset.UtcNow.AddMinutes(-10)), Token(audience: "another-service"), Token(key: foreign) })
+        foreach (
+            var token in new[]
+            {
+                "not-a-jwt",
+                Token(expires: DateTimeOffset.UtcNow.AddMinutes(-10)),
+                Token(audience: "another-service"),
+                Token(key: foreign),
+            }
+        )
         {
             using var response = await api.SendAsync(Request(HttpMethod.Get, path, token: token));
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -129,48 +194,120 @@ public sealed class ApiPipelineTests(PostgresFixture fixture) : IAsyncLifetime
     {
         var token = Token();
         var key = Guid.NewGuid();
-        using var created = await api.SendAsync(Request(HttpMethod.Post, $"/api/v1/schools/{school}/document-templates", new { kind = "PracticalJournal", name = "API template" }, token, key));
+        using var created = await api.SendAsync(
+            Request(
+                HttpMethod.Post,
+                $"/api/v1/schools/{school}/document-templates",
+                new { kind = "PracticalJournal", name = "API template" },
+                token,
+                key
+            )
+        );
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        var template = await Json(created); var id = template.GetProperty("templateId").GetGuid();
+        var template = await Json(created);
+        var id = template.GetProperty("templateId").GetGuid();
         Assert.Equal(school, template.GetProperty("schoolId").GetGuid());
-        using var replay = await api.SendAsync(Request(HttpMethod.Post, $"/api/v1/schools/{school}/document-templates", new { kind = "PracticalJournal", name = "API template" }, token, key));
+        using var replay = await api.SendAsync(
+            Request(
+                HttpMethod.Post,
+                $"/api/v1/schools/{school}/document-templates",
+                new { kind = "PracticalJournal", name = "API template" },
+                token,
+                key
+            )
+        );
         Assert.Equal(HttpStatusCode.OK, replay.StatusCode);
         Assert.Equal(id, (await Json(replay)).GetProperty("templateId").GetGuid());
-        using var changed = await api.SendAsync(Request(HttpMethod.Post, $"/api/v1/schools/{school}/document-templates", new { kind = "PracticalJournal", name = "Different" }, token, key));
+        using var changed = await api.SendAsync(
+            Request(
+                HttpMethod.Post,
+                $"/api/v1/schools/{school}/document-templates",
+                new { kind = "PracticalJournal", name = "Different" },
+                token,
+                key
+            )
+        );
         Assert.Equal(HttpStatusCode.Conflict, changed.StatusCode);
 
-        using var listed = await api.SendAsync(Request(HttpMethod.Get, $"/api/v1/schools/{school}/document-templates", token: token));
+        using var listed = await api.SendAsync(
+            Request(HttpMethod.Get, $"/api/v1/schools/{school}/document-templates", token: token)
+        );
         Assert.Contains((await Json(listed)).EnumerateArray(), item => item.GetProperty("templateId").GetGuid() == id);
-        using var read = await api.SendAsync(Request(HttpMethod.Get, $"/api/v1/schools/{school}/document-templates/{id}", token: token));
+        using var read = await api.SendAsync(
+            Request(HttpMethod.Get, $"/api/v1/schools/{school}/document-templates/{id}", token: token)
+        );
         Assert.Equal(HttpStatusCode.OK, read.StatusCode);
         // Another school's scope never sees it (row-level security under the runtime role).
-        using var otherSchool = await api.SendAsync(Request(HttpMethod.Get, $"/api/v1/schools/{Guid.NewGuid()}/document-templates/{id}", token: token));
+        using var otherSchool = await api.SendAsync(
+            Request(HttpMethod.Get, $"/api/v1/schools/{Guid.NewGuid()}/document-templates/{id}", token: token)
+        );
         Assert.Equal(HttpStatusCode.NotFound, otherSchool.StatusCode);
-        using var rename = await api.SendAsync(Request(HttpMethod.Put, $"/api/v1/schools/{school}/document-templates/{id}", new { name = "Renamed", expectedRevision = template.GetProperty("revision").GetInt64() }, token, Guid.NewGuid()));
+        using var rename = await api.SendAsync(
+            Request(
+                HttpMethod.Put,
+                $"/api/v1/schools/{school}/document-templates/{id}",
+                new { name = "Renamed", expectedRevision = template.GetProperty("revision").GetInt64() },
+                token,
+                Guid.NewGuid()
+            )
+        );
         Assert.Equal(HttpStatusCode.OK, rename.StatusCode);
         Assert.Equal("Renamed", (await Json(rename)).GetProperty("name").GetString());
-        using var stale = await api.SendAsync(Request(HttpMethod.Put, $"/api/v1/schools/{school}/document-templates/{id}", new { name = "Stale", expectedRevision = template.GetProperty("revision").GetInt64() }, token, Guid.NewGuid()));
+        using var stale = await api.SendAsync(
+            Request(
+                HttpMethod.Put,
+                $"/api/v1/schools/{school}/document-templates/{id}",
+                new { name = "Stale", expectedRevision = template.GetProperty("revision").GetInt64() },
+                token,
+                Guid.NewGuid()
+            )
+        );
         Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
     }
 
     [Fact]
     public async Task Validation_and_routing_failures_are_safe_problem_responses()
     {
-        var token = Token(); var path = $"/api/v1/schools/{school}/document-templates";
-        using var noKey = await api.SendAsync(Request(HttpMethod.Post, path, new { kind = "PracticalJournal", name = "x" }, token));
+        var token = Token();
+        var path = $"/api/v1/schools/{school}/document-templates";
+        using var noKey = await api.SendAsync(
+            Request(HttpMethod.Post, path, new { kind = "PracticalJournal", name = "x" }, token)
+        );
         Assert.Equal(HttpStatusCode.BadRequest, noKey.StatusCode);
         Assert.Equal("IDEMPOTENCY_KEY_REQUIRED", (await Json(noKey)).GetProperty("code").GetString());
-        using var unknownField = await api.SendAsync(Request(HttpMethod.Post, path, new { kind = "PracticalJournal", name = "x", extra = 1 }, token, Guid.NewGuid()));
+        using var unknownField = await api.SendAsync(
+            Request(
+                HttpMethod.Post,
+                path,
+                new
+                {
+                    kind = "PracticalJournal",
+                    name = "x",
+                    extra = 1,
+                },
+                token,
+                Guid.NewGuid()
+            )
+        );
         Assert.Equal(HttpStatusCode.BadRequest, unknownField.StatusCode);
-        using var badKind = await api.SendAsync(Request(HttpMethod.Post, path, new { kind = "Passport", name = "x" }, token, Guid.NewGuid()));
+        using var badKind = await api.SendAsync(
+            Request(HttpMethod.Post, path, new { kind = "Passport", name = "x" }, token, Guid.NewGuid())
+        );
         Assert.Equal(HttpStatusCode.BadRequest, badKind.StatusCode);
-        using var unknownTemplate = await api.SendAsync(Request(HttpMethod.Get, $"{path}/{Guid.NewGuid()}", token: token));
+        using var unknownTemplate = await api.SendAsync(
+            Request(HttpMethod.Get, $"{path}/{Guid.NewGuid()}", token: token)
+        );
         Assert.Equal(HttpStatusCode.NotFound, unknownTemplate.StatusCode);
         using var unknownRoute = await api.SendAsync(Request(HttpMethod.Get, "/api/v1/nothing", token: token));
         Assert.Equal(HttpStatusCode.NotFound, unknownRoute.StatusCode);
         Assert.Equal("HTTP_ERROR", (await Json(unknownRoute)).GetProperty("code").GetString());
         Assert.NotNull(unknownRoute.Headers.GetValues("X-Correlation-ID").FirstOrDefault());
-        using var malformed = await api.SendAsync(new HttpRequestMessage(HttpMethod.Get, $"/api/v1/documents/not-a-guid/history?schoolId={school}") { Headers = { Authorization = new AuthenticationHeaderValue("Bearer", token) } });
+        using var malformed = await api.SendAsync(
+            new HttpRequestMessage(HttpMethod.Get, $"/api/v1/documents/not-a-guid/history?schoolId={school}")
+            {
+                Headers = { Authorization = new AuthenticationHeaderValue("Bearer", token) },
+            }
+        );
         Assert.Equal(HttpStatusCode.NotFound, malformed.StatusCode);
     }
 
@@ -178,18 +315,41 @@ public sealed class ApiPipelineTests(PostgresFixture fixture) : IAsyncLifetime
     public async Task Upload_is_validated_scanned_and_returned_without_storage_keys()
     {
         var token = Token();
-        using var form = new MultipartFormDataContent { { new ByteArrayContent("DOCX fixture"u8.ToArray()), "file", "template.docx" } };
-        var request = Request(HttpMethod.Post, $"/api/v1/schools/{school}/document-files?purpose=Template", null, token, Guid.NewGuid()); request.Content = form;
+        using var form = new MultipartFormDataContent
+        {
+            { new ByteArrayContent("DOCX fixture"u8.ToArray()), "file", "template.docx" },
+        };
+        var request = Request(
+            HttpMethod.Post,
+            $"/api/v1/schools/{school}/document-files?purpose=Template",
+            null,
+            token,
+            Guid.NewGuid()
+        );
+        request.Content = form;
         using var uploaded = await api.SendAsync(request);
         Assert.Equal(HttpStatusCode.Created, uploaded.StatusCode);
         var file = await Json(uploaded);
         Assert.Equal("Clean", file.GetProperty("scanStatus").GetString());
         Assert.Equal(64, file.GetProperty("sha256").GetString()!.Length);
         Assert.DoesNotContain("blob", file.GetRawText(), StringComparison.OrdinalIgnoreCase);
-        using var status = await api.SendAsync(Request(HttpMethod.Get, $"/api/v1/schools/{school}/document-files/{file.GetProperty("fileId").GetGuid()}", token: token));
+        using var status = await api.SendAsync(
+            Request(
+                HttpMethod.Get,
+                $"/api/v1/schools/{school}/document-files/{file.GetProperty("fileId").GetGuid()}",
+                token: token
+            )
+        );
         Assert.Equal(HttpStatusCode.OK, status.StatusCode);
         using var empty = new MultipartFormDataContent { { new ByteArrayContent([]), "file", "empty.docx" } };
-        var emptyRequest = Request(HttpMethod.Post, $"/api/v1/schools/{school}/document-files?purpose=Template", null, token, Guid.NewGuid()); emptyRequest.Content = empty;
+        var emptyRequest = Request(
+            HttpMethod.Post,
+            $"/api/v1/schools/{school}/document-files?purpose=Template",
+            null,
+            token,
+            Guid.NewGuid()
+        );
+        emptyRequest.Content = empty;
         using var rejected = await api.SendAsync(emptyRequest);
         Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
     }
@@ -197,17 +357,28 @@ public sealed class ApiPipelineTests(PostgresFixture fixture) : IAsyncLifetime
     [Fact]
     public async Task Training_documents_for_an_unknown_enrollment_are_empty_and_downloads_need_a_current_grant()
     {
-        var token = Token(); var enrollment = Guid.NewGuid();
-        using var list = await api.SendAsync(Request(HttpMethod.Get, $"/api/v1/enrollments/{enrollment}/documents?schoolId={school}", token: token));
+        var token = Token();
+        var enrollment = Guid.NewGuid();
+        using var list = await api.SendAsync(
+            Request(HttpMethod.Get, $"/api/v1/enrollments/{enrollment}/documents?schoolId={school}", token: token)
+        );
         Assert.Equal(HttpStatusCode.OK, list.StatusCode);
         Assert.Empty((await Json(list)).EnumerateArray());
-        using var contracts = await api.SendAsync(Request(HttpMethod.Get, $"/api/v1/enrollments/{enrollment}/contracts?schoolId={school}", token: token));
+        using var contracts = await api.SendAsync(
+            Request(HttpMethod.Get, $"/api/v1/enrollments/{enrollment}/contracts?schoolId={school}", token: token)
+        );
         Assert.Equal(HttpStatusCode.OK, contracts.StatusCode);
-        using var missingDocument = await api.SendAsync(Request(HttpMethod.Get, $"/api/v1/documents/{Guid.NewGuid()}/download?schoolId={school}", token: token));
+        using var missingDocument = await api.SendAsync(
+            Request(HttpMethod.Get, $"/api/v1/documents/{Guid.NewGuid()}/download?schoolId={school}", token: token)
+        );
         Assert.Equal(HttpStatusCode.NotFound, missingDocument.StatusCode);
-        using var missingGrant = await api.SendAsync(Request(HttpMethod.Get, $"/api/v1/document-downloads/{Guid.NewGuid()}?schoolId={school}", token: token));
+        using var missingGrant = await api.SendAsync(
+            Request(HttpMethod.Get, $"/api/v1/document-downloads/{Guid.NewGuid()}?schoolId={school}", token: token)
+        );
         Assert.Equal(HttpStatusCode.NotFound, missingGrant.StatusCode);
-        using var job = await api.SendAsync(Request(HttpMethod.Get, $"/api/v1/document-jobs/{Guid.NewGuid()}?schoolId={school}", token: token));
+        using var job = await api.SendAsync(
+            Request(HttpMethod.Get, $"/api/v1/document-jobs/{Guid.NewGuid()}?schoolId={school}", token: token)
+        );
         Assert.Equal(HttpStatusCode.NotFound, job.StatusCode);
     }
 
@@ -218,11 +389,28 @@ public sealed class ApiPipelineTests(PostgresFixture fixture) : IAsyncLifetime
         {
             object payload = route switch
             {
-                "internal/v1/sessions/validate" => new { active = true, identityId = user, sessionId = session, validUntil = DateTimeOffset.UtcNow.AddMinutes(5) },
-                "api/v1/users/me" => new { userId = user, status = "Active", studentId = (Guid?)null, teacherId = (Guid?)null },
-                _ => throw DocumentErrors.Dependency()
+                "internal/v1/sessions/validate" => new
+                {
+                    active = true,
+                    identityId = user,
+                    sessionId = session,
+                    validUntil = DateTimeOffset.UtcNow.AddMinutes(5),
+                },
+                "api/v1/users/me" => new
+                {
+                    userId = user,
+                    status = "Active",
+                    studentId = (Guid?)null,
+                    teacherId = (Guid?)null,
+                },
+                _ => throw DocumentErrors.Dependency(),
             };
-            return Task.FromResult(JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(payload), new JsonSerializerOptions(JsonSerializerDefaults.Web))!);
+            return Task.FromResult(
+                JsonSerializer.Deserialize<T>(
+                    JsonSerializer.Serialize(payload),
+                    new JsonSerializerOptions(JsonSerializerDefaults.Web)
+                )!
+            );
         }
     }
 }

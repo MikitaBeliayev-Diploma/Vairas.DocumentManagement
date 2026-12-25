@@ -9,4 +9,5 @@ using Xunit;
 
 namespace Vairas.DocumentManagement.Tests;
 
-[CollectionDefinition("Postgres")] public sealed class PostgresCollection : ICollectionFixture<PostgresFixture>;
+[CollectionDefinition("Postgres")]
+public sealed class PostgresCollection : ICollectionFixture<PostgresFixture>;

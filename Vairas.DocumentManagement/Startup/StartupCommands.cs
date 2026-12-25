@@ -12,10 +12,23 @@ public static class StartupCommands
     /// <summary>Runs an offline command (`--write-demo-templates`, `--render-fixtures`, `--migrate`, `--grant-runtime`).</summary>
     public static async Task<bool> TryRunOfflineAsync(string[] args)
     {
-        if (args.Contains("--write-demo-templates")) await DemoFiles.WriteDemoTemplatesAsync();
-        else if (args.Contains("--render-fixtures")) await DemoFiles.RenderFixturesAsync();
-        else if (args.Contains("--migrate") || args.Contains("--grant-runtime")) await DatabaseCommands.RunAsync(args);
-        else return false;
+        if (args.Contains("--write-demo-templates"))
+        {
+            await DemoFiles.WriteDemoTemplatesAsync();
+        }
+        else if (args.Contains("--render-fixtures"))
+        {
+            await DemoFiles.RenderFixturesAsync();
+        }
+        else if (args.Contains("--migrate") || args.Contains("--grant-runtime"))
+        {
+            await DatabaseCommands.RunAsync(args);
+        }
+        else
+        {
+            return false;
+        }
+
         return true;
     }
 
@@ -24,10 +37,20 @@ public static class StartupCommands
     {
         var requested = args.Contains("--provision-storage") || args.Contains("--seed-demo");
         if (!requested)
+        {
             return false;
+        }
+
         app.Services.GetRequiredService<IStartupValidator>().Validate();
-        if (args.Contains("--provision-storage")) await app.Services.GetRequiredService<BlobContainerClient>().CreateIfNotExistsAsync();
-        else await DemoSeed.RunAsync(app);
+        if (args.Contains("--provision-storage"))
+        {
+            await app.Services.GetRequiredService<BlobContainerClient>().CreateIfNotExistsAsync();
+        }
+        else
+        {
+            await DemoSeed.RunAsync(app);
+        }
+
         return true;
     }
 }

@@ -7,8 +7,8 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
 using Vairas.DocumentManagement.Business;
 using Vairas.DocumentManagement.Middleware;
+
 namespace Vairas.DocumentManagement.Integrations;
-
 
 public interface IDependencyTransport
 {

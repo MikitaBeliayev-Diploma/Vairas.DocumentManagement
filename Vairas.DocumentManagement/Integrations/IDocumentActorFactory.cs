@@ -5,5 +5,7 @@ using Vairas.DocumentManagement.Middleware;
 
 namespace Vairas.DocumentManagement.Integrations;
 
-
-public interface IDocumentActorFactory { Task<DocumentActor> CreateAsync(HttpContext http, CancellationToken ct); }
+public interface IDocumentActorFactory
+{
+    Task<DocumentActor> CreateAsync(HttpContext http, CancellationToken ct);
+}

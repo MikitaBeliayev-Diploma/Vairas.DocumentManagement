@@ -12,7 +12,9 @@ public static class ConfigureStorage
     {
         services.AddSingleton(provider => BlobFiles.Create(provider.GetRequiredService<IOptions<BlobOptions>>().Value));
         services.AddSingleton<IPrivateFiles, BlobFiles>();
-        services.AddSingleton<IFileScanner>(provider => new ClamScanner(provider.GetRequiredService<IOptions<ScannerOptions>>().Value));
+        services.AddSingleton<IFileScanner>(provider => new ClamScanner(
+            provider.GetRequiredService<IOptions<ScannerOptions>>().Value
+        ));
         services.AddSingleton<IDocumentRenderer, DocxRenderer>();
         return services;
     }
