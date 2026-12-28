@@ -131,6 +131,63 @@ public sealed class TrainingDocumentServiceTests : BusinessTestBase
     }
 
     [Test]
+    public async Task Withdrawing_a_version_published_as_ready_tells_Learning_Tracking_first()
+    {
+        var document = GivenDocument();
+        var version = GivenVersion(document, DocumentVersionState.PublishedReady);
+        var command = Change(document, version);
+
+        await DocumentService.WithdrawVersionAsync(command, Actor, default);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(version.State, Is.EqualTo(DocumentVersionState.Withdrawn));
+            Assert.That(DecisionRequests, Has.Count.EqualTo(1));
+            Assert.That(DecisionRequests[0].OperationId, Is.EqualTo(command.OperationId));
+            Assert.That(DecisionRequests[0].Request.Purpose, Is.EqualTo(LearningDecisions.WithdrawalPurpose));
+            Assert.That(DecisionRequests[0].Request.DocumentVersionId, Is.EqualTo(version.DocumentVersionId));
+            Assert.That(DecisionRequests[0].Request.SnapshotId, Is.EqualTo(version.EvidenceSnapshotId));
+        });
+    }
+
+    [Test]
+    public void A_version_published_as_ready_is_not_withdrawn_while_Learning_Tracking_cannot_be_told()
+    {
+        var document = GivenDocument();
+        var version = GivenVersion(document, DocumentVersionState.PublishedReady);
+        DecisionReply = (_, _) => throw new ServiceUnavailableException();
+
+        Assert.ThrowsAsync<ServiceUnavailableException>(() =>
+            DocumentService.WithdrawVersionAsync(Change(document, version), Actor, default)
+        );
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(version.State, Is.EqualTo(DocumentVersionState.PublishedReady));
+            Assert.That(Events, Is.Empty);
+        });
+    }
+
+    [TestCase(DocumentVersionState.Prepared)]
+    [TestCase(DocumentVersionState.PublishedReview)]
+    [TestCase(DocumentVersionState.Stale)]
+    public async Task Learning_Tracking_is_told_only_about_versions_it_accepted_for_publication(
+        DocumentVersionState state
+    )
+    {
+        var document = GivenDocument();
+        var version = GivenVersion(document, state);
+
+        await DocumentService.WithdrawVersionAsync(Change(document, version), Actor, default);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(version.State, Is.EqualTo(DocumentVersionState.Withdrawn));
+            Assert.That(DecisionRequests, Is.Empty);
+        });
+    }
+
+    [Test]
     public async Task Withdrawing_the_current_version_leaves_the_document_without_one()
     {
         var document = GivenDocument();

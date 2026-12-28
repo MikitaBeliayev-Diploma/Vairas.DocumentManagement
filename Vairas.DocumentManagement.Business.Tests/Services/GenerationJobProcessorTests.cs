@@ -404,6 +404,24 @@ public sealed class GenerationJobProcessorTests : BusinessTestBase
     }
 
     [Test]
+    public async Task A_scanner_that_does_not_answer_returns_the_job_to_the_queue()
+    {
+        var (job, _) = GivenContractJob();
+        ScanVerdict = ScanStatus.Pending;
+
+        await JobProcessor.ProcessAsync(School, job.Id, default);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(job.Status, Is.EqualTo(JobStatus.Pending));
+            Assert.That(job.ErrorCode, Is.EqualTo(GenerationFailureCodes.DependencyUnavailable));
+            Assert.That(job.Attempts, Is.EqualTo(1));
+            Assert.That(Receipts.Single().Status, Is.EqualTo(ReceiptStatus.Pending));
+            Assert.That(Contracts, Is.Empty);
+        });
+    }
+
+    [Test]
     public async Task A_job_another_worker_took_over_during_rendering_is_not_touched()
     {
         var (job, _) = GivenContractJob();

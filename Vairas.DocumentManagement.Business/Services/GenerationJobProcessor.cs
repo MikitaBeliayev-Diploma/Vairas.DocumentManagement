@@ -258,10 +258,24 @@ public sealed class GenerationJobProcessor(
             MediaTypes.Json,
             ct
         );
-        DocumentCommandValidator.RequireUsable(docx, FilePurpose.Rendered);
-        DocumentCommandValidator.RequireUsable(pdf, FilePurpose.Rendered);
-        DocumentCommandValidator.RequireUsable(frozen, FilePurpose.SourceBasis);
+        RequireScanned(docx, FilePurpose.Rendered);
+        RequireScanned(pdf, FilePurpose.Rendered);
+        RequireScanned(frozen, FilePurpose.SourceBasis);
         return new(docx, pdf, frozen);
+    }
+
+    /// <summary>
+    /// A file the scanner has not judged yet means that the scanner did not answer: the job is repeated. A file the
+    /// scanner refused is a refusal that will not pass.
+    /// </summary>
+    private static void RequireScanned(FileObject file, FilePurpose purpose)
+    {
+        if (file.IsAwaitingScan)
+        {
+            throw new ServiceUnavailableException();
+        }
+
+        DocumentCommandValidator.RequireUsable(file, purpose);
     }
 
     private async Task RecordFailureAsync(DocumentJob job, Guid leaseId, Exception exception, CancellationToken ct)

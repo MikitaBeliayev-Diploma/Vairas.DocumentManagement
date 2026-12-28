@@ -254,6 +254,33 @@ public sealed class DocxRendererTests
     }
 
     [Test]
+    public void A_field_inside_a_line_is_rejected_when_the_template_is_checked_and_not_when_a_document_is_rendered()
+    {
+        var renderer = new DocxRenderer(new(), new());
+        using var buffer = new MemoryStream();
+        buffer.Write(DemoTemplates.Create(DocumentKind.TrainingContract));
+        buffer.Position = 0;
+        using (var document = WordprocessingDocument.Open(buffer, true))
+        {
+            var inline = new DocumentFormat.OpenXml.Wordprocessing.SdtRun(
+                new DocumentFormat.OpenXml.Wordprocessing.SdtProperties(new Tag { Val = "schoolName" }),
+                new DocumentFormat.OpenXml.Wordprocessing.SdtContentRun(
+                    new DocumentFormat.OpenXml.Wordprocessing.Run(new DocumentFormat.OpenXml.Wordprocessing.Text("x"))
+                )
+            );
+            document.MainDocumentPart!.Document.Body!.PrependChild(
+                new DocumentFormat.OpenXml.Wordprocessing.Paragraph(inline)
+            );
+            document.MainDocumentPart.Document.Save();
+        }
+
+        var refusal = Assert.Throws<BadRequestException>(() =>
+            renderer.ValidateTemplate(buffer.ToArray(), DocumentKind.TrainingContract)
+        );
+        Assert.That(refusal!.Message, Is.EqualTo(ErrorMessages.BlockContentControlRequired));
+    }
+
+    [Test]
     public void Unknown_fields_and_external_relationships_are_rejected_before_conversion()
     {
         var renderer = new DocxRenderer(new(), new());

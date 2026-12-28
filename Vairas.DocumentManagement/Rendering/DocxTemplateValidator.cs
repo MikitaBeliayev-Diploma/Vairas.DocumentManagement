@@ -116,6 +116,17 @@ public sealed class DocxTemplateValidator(DocumentOptions options)
             throw new BadRequestException(ErrorMessages.TemplateFieldUnknown);
         }
 
+        // The filler replaces a whole paragraph: a field inside a line or a table cell could not be filled later.
+        if (body.Descendants<SdtElement>().Any(x => x is not SdtBlock))
+        {
+            throw new BadRequestException(ErrorMessages.BlockContentControlRequired);
+        }
+
+        if (body.Descendants<SdtBlock>().Any(x => x.GetFirstChild<SdtContentBlock>() is null))
+        {
+            throw new BadRequestException(ErrorMessages.ContentControlNotValid);
+        }
+
         if (kind is null)
         {
             return;
