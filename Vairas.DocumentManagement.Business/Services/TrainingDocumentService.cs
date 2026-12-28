@@ -199,6 +199,11 @@ public sealed class TrainingDocumentService(
             await RequireSelectableAsync(command, actor, ct);
         }
 
+        if (commandName == CommandNames.WithdrawVersion)
+        {
+            await TellWithdrawalAsync(command, actor, ct);
+        }
+
         await using var transaction = await unitOfWork.BeginTransactionAsync(command.SchoolId, write: true, ct);
         var saved = await journal.FindSavedAnswerAsync<DocumentDto>(context, ct);
         if (saved is not null)
@@ -266,6 +271,36 @@ public sealed class TrainingDocumentService(
         {
             await ownerDecisions.RequireCurrentAsync(command.SchoolId, candidate, actor, ct);
         }
+    }
+
+    /// <summary>
+    /// Learning Tracking accepted the publication of a version published as ready and lets its report be declared
+    /// as reported. It is told before the version is withdrawn here: if it cannot be reached, nothing is withdrawn.
+    /// </summary>
+    private async Task TellWithdrawalAsync(
+        ChangeDocumentVersionCommand command,
+        DocumentActor actor,
+        CancellationToken ct
+    )
+    {
+        DocumentVersion? candidate;
+        await using (var read = await unitOfWork.BeginTransactionAsync(command.SchoolId, write: false, ct))
+        {
+            candidate = await documents.FindVersionAsync(command.SchoolId, command.VersionId, ct);
+        }
+
+        // Anything else is refused by the command itself, under the write lock.
+        if (
+            candidate is null
+            || candidate.DocumentId != command.DocumentId
+            || candidate.Revision != command.ExpectedVersionRevision
+            || candidate.State != DocumentVersionState.PublishedReady
+        )
+        {
+            return;
+        }
+
+        await ownerDecisions.TellWithdrawalAsync(command.SchoolId, command.OperationId, candidate, actor, ct);
     }
 
     private void Review(TrainingDocument document, DocumentVersion version, string reason, DocumentActor actor)

@@ -67,4 +67,16 @@ public sealed class OwnerDecisionService(
             throw new ConflictException(ErrorMessages.EvidenceNotCurrent);
         }
     }
+
+    public async Task TellWithdrawalAsync(
+        Guid schoolId,
+        Guid operationId,
+        DocumentVersion version,
+        DocumentActor actor,
+        CancellationToken ct
+    )
+    {
+        var request = await BuildRequestAsync(schoolId, version, actor, LearningDecisions.WithdrawalPurpose, ct);
+        await learning.DecideAsync(operationId, request, ct);
+    }
 }

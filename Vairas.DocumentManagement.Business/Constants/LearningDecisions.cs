@@ -5,6 +5,7 @@ public static class LearningDecisions
 {
     public const string PublicationPurpose = "Publication";
     public const string CurrentUsePurpose = "CurrentUse";
+    public const string WithdrawalPurpose = "Withdrawal";
     public const string Accepted = "Accepted";
     public const string Rejected = "Rejected";
 }
